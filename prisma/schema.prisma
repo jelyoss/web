@@ -1,0 +1,222 @@
+// Prisma Schema for JELYOS COACHING (Personal Fitness Coaching & Supplement Store)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  CLIENT
+}
+
+enum FitnessGoal {
+  BULK
+  CUT
+  CONTEST_PREP
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+}
+
+enum PaymentMethod {
+  COD
+  VIETQR
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPING
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id            String                 @id @default(cuid())
+  email         String                 @unique
+  password      String
+  fullName      String
+  phone         String?
+  role          UserRole               @default(CLIENT)
+  height        Float?
+  weight        Float?
+  goal          FitnessGoal            @default(BULK)
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  subscriptions CoachingSubscription[]
+  orders        Order[]
+}
+
+model CoachingPackage {
+  id            String                 @id @default(cuid())
+  title         String
+  slug          String                 @unique
+  subtitle      String
+  description   String
+  price         Int
+  durationWeeks Int
+  badge         String?
+  features      Json
+  isHighlighted Boolean                @default(false)
+  sortOrder     Int                    @default(0)
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+
+  subscriptions CoachingSubscription[]
+}
+
+model CoachingSubscription {
+  id             String             @id @default(cuid())
+  userId         String
+  packageId      String
+  status         SubscriptionStatus @default(PENDING)
+  startWeight    Float?
+  targetWeight   Float?
+  weeklyCheckins Json               @default("[]")
+  workoutPlanUrl String?
+  mealPlanNotes  String?
+  clientNotes    String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  package        CoachingPackage    @relation(fields: [packageId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([packageId])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  products    Product[]
+}
+
+model Product {
+  id             String           @id @default(cuid())
+  categoryId     String
+  name           String
+  slug           String           @unique
+  brand          String
+  subtitle       String?
+  description    String
+  nutritionFacts Json?
+  imageUrl       String
+  isFeatured     Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  category       Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants       ProductVariant[]
+  orderItems     OrderItem[]
+
+  @@index([categoryId])
+}
+
+model ProductVariant {
+  id            String      @id @default(cuid())
+  productId     String
+  sku           String      @unique
+  flavor        String
+  weight        String
+  originalPrice Int
+  salePrice     Int?
+  stock         Int         @default(0)
+  imageUrl      String?
+  isDefault     Boolean     @default(false)
+
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems    OrderItem[]
+
+  @@index([productId])
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  orderCode       String        @unique
+  userId          String?
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  shippingAddress String
+  note            String?
+  paymentMethod   PaymentMethod @default(COD)
+  paymentStatus   PaymentStatus @default(UNPAID)
+  status          OrderStatus   @default(PENDING)
+  totalAmount     Int
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user            User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+
+  @@index([userId])
+  @@index([orderCode])
+}
+
+model OrderItem {
+  id           String         @id @default(cuid())
+  orderId      String
+  productId    String
+  variantId    String
+  productName  String
+  variantLabel String
+  unitPrice    Int
+  quantity     Int
+
+  order        Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant      ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+}
+
+model Achievement {
+  id          String   @id @default(cuid())
+  title       String
+  competition String
+  category    String
+  rank        String
+  year        Int
+  location    String?
+  description String
+  imageUrl    String
+  isFeatured  Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Testimonial {
+  id             String   @id @default(cuid())
+  clientName     String
+  programTitle   String
+  durationWeeks  Int
+  startWeight    Float
+  endWeight      Float
+  bodyFatChange  String?
+  quote          String
+  beforeImageUrl String
+  afterImageUrl  String
+  rating         Int      @default(5)
+  isFeatured     Boolean  @default(true)
+  createdAt      DateTime @default(now())
+}

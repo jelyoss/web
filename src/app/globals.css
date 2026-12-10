@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+:root {
+  --color-background: #0D0F0E;
+  --color-surface: #141615;
+  --color-foreground: #FFFFFF;
+  --color-card: #141615;
+  --color-card-foreground: #FFFFFF;
+  --color-card-elevated: #1C1F1E;
+  --color-muted: #1F2321;
+  --color-muted-foreground: #9CA3AF;
+  --color-subtle: #6B7280;
+  --color-primary: #FFFFFF;
+  --color-primary-hover: #E5E7EB;
+  --color-on-primary: #0D0F0E;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-ring: #FFFFFF;
+}
+
+@theme inline {
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-foreground: var(--color-foreground);
+  --color-card: var(--color-card);
+  --color-card-elevated: var(--color-card-elevated);
+  --color-muted: var(--color-muted);
+  --color-muted-foreground: var(--color-muted-foreground);
+  --color-subtle: var(--color-subtle);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-border: var(--color-border);
+  --font-sans: var(--font-body), "Be Vietnam Pro", system-ui, sans-serif;
+  --font-heading: var(--font-body), "Be Vietnam Pro", system-ui, sans-serif;
+  --font-mono-display: var(--font-heading), "Space Grotesk", system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  background-color: #0D0F0E;
+  color: #FFFFFF;
+}
+
+body {
+  overflow-x: hidden;
+  background-color: #0D0F0E;
+  color: #FFFFFF;
+  font-family: var(--font-body), "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-body), "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+.font-numeric {
+  font-family: var(--font-heading), "Space Grotesk", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes editorialReveal {
+  0% {
+    opacity: 0.35;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   LIGHT MODE EDITORIAL OVERRIDES (html[data-theme="light"])
+   ========================================================= */
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+/* Main dark backgrounds -> crisp Light Mode surfaces */
+html[data-theme="light"] .bg-\[\#0D0F0E\],
+html[data-theme="light"] .bg-\[\#0D0F0E\]\/95,
+html[data-theme="light"] .bg-\[\#0D0F0E\]\/85,
+html[data-theme="light"] .bg-\[\#0D0F0E\]\/80,
+html[data-theme="light"] .bg-\[\#0D0F0E\]\/75,
+html[data-theme="light"] .bg-\[\#0D0F0E\]\/70 {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+}
+
+html[data-theme="light"] .bg-\[\#0D0F0E\]\/65,
+html[data-theme="light"] .bg-\[\#0D0F0E\]\/55 {
+  background-color: rgba(248, 250, 252, 0.58) !important;
+}
+
+html[data-theme="light"] .bg-\[\#141615\],
+html[data-theme="light"] .bg-\[\#141615\]\/95,
+html[data-theme="light"] .bg-\[\#141615\]\/90,
+html[data-theme="light"] .bg-\[\#141615\]\/85,
+html[data-theme="light"] .bg-\[\#141615\]\/80,
+html[data-theme="light"] .bg-\[\#141615\]\/75,
+html[data-theme="light"] .bg-\[\#141615\]\/70 {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+html[data-theme="light"] .bg-\[\#1C1F1E\] {
+  background-color: #F1F5F9 !important;
+}
+
+/* Subtle glass pills & badges */
+html[data-theme="light"] .bg-white\/5 {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+html[data-theme="light"] .bg-white\/10 {
+  background-color: rgba(15, 23, 42, 0.07) !important;
+}
+html[data-theme="light"] .bg-white\/15 {
+  background-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+/* Solid white primary buttons/pills invert to Slate 900 with white text */
+html[data-theme="light"] .bg-white {
+  background-color: #0F172A !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="light"] .bg-white.text-\[\#0D0F0E\],
+html[data-theme="light"] .bg-white .text-\[\#0D0F0E\] {
+  color: #FFFFFF !important;
+}
+html[data-theme="light"] .hover\:bg-\[\#E5E7EB\]:hover,
+html[data-theme="light"] .hover\:bg-white\/90:hover {
+  background-color: #1E293B !important;
+}
+
+/* Borders */
+html[data-theme="light"] .border-white\/10,
+html[data-theme="light"] .border-white\/15,
+html[data-theme="light"] .border-white\/20,
+html[data-theme="light"] .border-white\/25,
+html[data-theme="light"] .border-white\/30,
+html[data-theme="light"] .border-white\/35,
+html[data-theme="light"] .border-white\/40 {
+  border-color: #E2E8F0 !important;
+}
+
+/* Typography */
+html[data-theme="light"] .text-white {
+  color: #0F172A !important;
+}
+html[data-theme="light"] .text-\[\#D1D5DB\] {
+  color: #334155 !important;
+}
+html[data-theme="light"] .text-\[\#9CA3AF\] {
+  color: #475569 !important;
+}
+html[data-theme="light"] .text-\[\#6B7280\] {
+  color: #64748B !important;
+}
+html[data-theme="light"] .hover\:text-white:hover {
+  color: #0F172A !important;
+}
+
+/* Preserve white text inside dark-background buttons and photo gradient overlays */
+html[data-theme="light"] .bg-white.text-white,
+html[data-theme="light"] .bg-white .text-white,
+html[data-theme="light"] [data-keep-white="true"] .text-white,
+html[data-theme="light"] [data-keep-white="true"] .text-\[\#D1D5DB\],
+html[data-theme="light"] [data-keep-white="true"] span {
+  color: #FFFFFF !important;
+}
+html[data-theme="light"] [data-keep-white="true"] .bg-white\/10 {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+html[data-theme="light"] .hover\:bg-white:hover {
+  background-color: #0F172A !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="light"] .hover\:bg-white:hover svg {
+  color: #FFFFFF !important;
+}
