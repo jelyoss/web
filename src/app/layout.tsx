@@ -10,6 +10,7 @@ import { TdeeModal } from "@/components/TdeeModal";
 import { SupplementTransitionScene } from "@/components/SupplementTransitionScene";
 import { TransitionMainWrapper } from "@/components/TransitionMainWrapper";
 import { ThemeAutoNoticeModal } from "@/components/ThemeAutoNoticeModal";
+import { ChatbotDrawer } from "@/components/ChatbotDrawer";
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <CoachingModal />
           <TdeeModal />
           <SupplementTransitionScene />
+          <ChatbotDrawer />
           <ThemeAutoNoticeModal />
         </AppProvider>
       </body>

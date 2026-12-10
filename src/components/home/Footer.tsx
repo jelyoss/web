@@ -4,10 +4,11 @@ import React, { useState } from "react";
 import {
   Dumbbell,
   MapPin,
-  Phone,
+  Mail,
   Send,
   CheckCircle2,
   ExternalLink,
+  Bot,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { CustomSelect } from "@/components/ui/CustomSelect";
@@ -20,7 +21,7 @@ const GOAL_OPTIONS = [
 ];
 
 export function Footer() {
-  const { showToast } = useApp();
+  const { showToast, setChatOpen } = useApp();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [goal, setGoal] = useState("Giảm cân - Giảm mỡ");
@@ -78,45 +79,50 @@ export function Footer() {
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone
+                <Mail
                   className="h-4 w-4 shrink-0 text-white"
                   aria-hidden="true"
                 />
-                <span className="font-numeric font-semibold text-white">
-                  Zalo / Hotline: 0909 123 456
-                </span>
+                <a
+                  href="mailto:taoiulmht@gmail.com"
+                  className="font-medium text-white transition-opacity hover:opacity-80"
+                >
+                  Gmail: taoiulmht@gmail.com
+                </a>
               </li>
             </ul>
 
-            {/* Social Links */}
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href="https://zalo.me/0909123456"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 text-xs font-medium text-white transition-colors duration-150 hover:bg-white hover:text-[#0D0F0E]"
-              >
-                <span>Zalo OA</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 text-xs font-medium text-white transition-colors duration-150 hover:bg-white hover:text-[#0D0F0E]"
-              >
-                <span>Facebook</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-              <a
-                href="https://tiktok.com"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 text-xs font-medium text-white transition-colors duration-150 hover:bg-white hover:text-[#0D0F0E]"
-              >
-                <span>TikTok</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+            {/* Liên hệ: Facebook, Gmail & Chatbot */}
+            <div className="mt-6">
+              <p className="mb-2.5 text-[11px] font-semibold tracking-widest text-[#9CA3AF] uppercase">
+                Liên hệ trực tiếp
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href="https://www.facebook.com/hau.hau.56884761"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 text-xs font-medium text-white transition-colors duration-150 hover:bg-white hover:text-[#0D0F0E]"
+                >
+                  <span>Facebook</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href="mailto:taoiulmht@gmail.com"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 text-xs font-medium text-white transition-colors duration-150 hover:bg-white hover:text-[#0D0F0E]"
+                >
+                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Gmail</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setChatOpen(true)}
+                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-[#0D0F0E] transition-colors duration-150 hover:bg-[#E5E7EB]"
+                >
+                  <Bot className="h-4 w-4" aria-hidden="true" />
+                  <span>Chat với Chatbot</span>
+                </button>
+              </div>
             </div>
           </div>
 

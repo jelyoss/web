@@ -50,6 +50,9 @@ interface AppContextValue {
   isTdeeOpen: boolean;
   setTdeeOpen: (open: boolean) => void;
 
+  isChatOpen: boolean;
+  setChatOpen: (open: boolean) => void;
+
   is3DEnabled: boolean;
   toggle3D: () => void;
 
@@ -95,6 +98,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     CoachingPackageDTO[]
   >([]);
   const [isTdeeOpen, setTdeeOpen] = useState(false);
+  const [isChatOpen, setChatOpen] = useState(false);
   const [is3DEnabled, setIs3DEnabled] = useState(true);
   const [modelMaterialMode, setModelMaterialMode] = useState<
     "stage-tan" | "obsidian-marble"
@@ -444,6 +448,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         closeCoachingModal,
         isTdeeOpen,
         setTdeeOpen,
+        isChatOpen,
+        setChatOpen,
         is3DEnabled,
         toggle3D,
         modelMaterialMode,
