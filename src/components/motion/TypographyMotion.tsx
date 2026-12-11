@@ -270,7 +270,11 @@ export function OdometerCounter({
       className={`font-numeric inline-flex items-baseline tabular-nums ${className}`}
       aria-label={`${prefix}${formatted}${suffix}`}
     >
-      {prefix && <span aria-hidden="true">{prefix}</span>}
+      {prefix && (
+        <span aria-hidden="true" className="whitespace-pre">
+          {prefix}
+        </span>
+      )}
       {chars.map((ch, idx) => {
         if (ch >= "0" && ch <= "9") {
           return (
@@ -288,7 +292,11 @@ export function OdometerCounter({
           </span>
         );
       })}
-      {suffix && <span aria-hidden="true">{suffix}</span>}
+      {suffix && (
+        <span aria-hidden="true" className="whitespace-pre">
+          {suffix}
+        </span>
+      )}
     </span>
   );
 }

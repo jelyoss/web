@@ -326,25 +326,55 @@ export function ScrollPaginationDots() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   useEffect(() => {
-    const els = HOME_SECTIONS.map((s) => document.getElementById(s.id)).filter(
-      (el): el is HTMLElement => el !== null
-    );
-    if (els.length === 0) return;
+    let rafId = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveId(visible[0].target.id);
+    const computeActive = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      const vh = Math.max(window.innerHeight, 480);
+      const triggerY = scrollY + vh * 0.38;
+
+      let current = HOME_SECTIONS[0].id;
+      for (const sec of HOME_SECTIONS) {
+        const el = document.getElementById(sec.id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + scrollY;
+        if (top <= triggerY) {
+          current = sec.id;
         }
-      },
-      { rootMargin: "-25% 0px -45% 0px", threshold: [0.1, 0.35, 0.65] }
-    );
+      }
 
-    els.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      if (scrollY + vh >= document.documentElement.scrollHeight - 60) {
+        for (let i = HOME_SECTIONS.length - 1; i >= 0; i--) {
+          if (document.getElementById(HOME_SECTIONS[i].id)) {
+            current = HOME_SECTIONS[i].id;
+            break;
+          }
+        }
+      }
+
+      setActiveId((prev) => (prev === current ? prev : current));
+    };
+
+    const schedule = () => {
+      if (rafId !== 0) return;
+      rafId = requestAnimationFrame(computeActive);
+    };
+
+    computeActive();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+
+    const mainEl = document.querySelector("main") ?? document.body;
+    const mo = new MutationObserver(schedule);
+    mo.observe(mainEl, { childList: true, subtree: true });
+
+    return () => {
+      if (rafId !== 0) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      mo.disconnect();
+    };
   }, []);
 
   const jumpTo = (id: string) => {

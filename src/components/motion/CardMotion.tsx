@@ -201,62 +201,28 @@ export function FanCardGallery({
   const fanStepRotate = count > 6 ? 6.2 : 11;
 
   return (
-    <div
-      onMouseEnter={() => setIsFanned(true)}
-      onMouseLeave={() => {
-        setIsFanned(false);
-        setHoveredIdx(null);
-      }}
-      className={`relative flex min-h-[300px] w-full items-center justify-center py-6 sm:min-h-[360px] ${className}`}
-    >
-      {items.map((item, idx) => {
-        const offset = idx - center;
-        const restRotate = offset * restStepRotate;
-        const restX = offset * restStepX;
-        const restY = Math.abs(offset) * 6;
-
-        const fanRotate = offset * fanStepRotate;
-        const fanX = offset * fanStepX;
-        const fanY = Math.abs(offset) * 9;
-
-        const isFocused = hoveredIdx === idx;
-
-        return (
-          <motion.button
-            key={item.src}
+    <>
+      {/* Mobile-only (<768px): Smooth touch-scrollable horizontal snap strip */}
+      <div
+        className={`jelyos-no-scrollbar -mx-1 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 md:hidden ${className}`}
+      >
+        {items.map((item, idx) => (
+          <button
+            key={`mobile-fan-${item.src}`}
             type="button"
             onClick={() => onSelect?.(idx)}
-            onMouseEnter={() => setHoveredIdx(idx)}
-            onFocus={() => {
-              setIsFanned(true);
-              setHoveredIdx(idx);
-            }}
-            animate={
-              reduced
-                ? { x: offset * 60, y: 0, rotate: 0, scale: isFocused ? 1.04 : 1 }
-                : {
-                    x: isFanned ? fanX : restX,
-                    y: isFocused ? fanY - 22 : isFanned ? fanY : restY,
-                    rotate: isFocused ? offset * 3 : isFanned ? fanRotate : restRotate,
-                    scale: isFocused ? 1.07 : 1,
-                  }
-            }
-            transition={SPRING_RUBBER}
-            style={{
-              zIndex: isFocused ? 30 : 10 + idx,
-            }}
-            className="group absolute aspect-[3/4] w-[165px] cursor-pointer overflow-hidden rounded-2xl border border-white/20 bg-[#141615] text-left shadow-2xl will-change-transform focus-visible:outline-2 focus-visible:outline-white sm:w-[205px]"
+            className="group relative aspect-[3/4] w-[168px] shrink-0 snap-center cursor-pointer overflow-hidden rounded-2xl border border-white/20 bg-[#141615] text-left shadow-xl active:scale-[0.98]"
           >
             <img
               src={item.src}
               alt={item.title}
-              className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover object-top"
             />
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent"
             />
-            <div data-keep-white="true" className="absolute inset-x-0 bottom-0 p-3">
+            <div data-keep-white="true" className="absolute inset-x-0 bottom-0 p-2.5">
               <span className="inline-block rounded-full border border-white/25 bg-white/10 px-2 py-0.5 text-[9px] font-semibold tracking-wider text-white uppercase backdrop-blur-sm">
                 {item.tag}
               </span>
@@ -267,10 +233,82 @@ export function FanCardGallery({
                 {item.subtitle}
               </p>
             </div>
-          </motion.button>
-        );
-      })}
-    </div>
+          </button>
+        ))}
+      </div>
+
+      {/* Desktop & Tablet (>=768px): Unchanged Hover Fan Card Deck */}
+      <div
+        onMouseEnter={() => setIsFanned(true)}
+        onMouseLeave={() => {
+          setIsFanned(false);
+          setHoveredIdx(null);
+        }}
+        className={`relative hidden min-h-[300px] w-full items-center justify-center py-6 sm:min-h-[360px] md:flex ${className}`}
+      >
+        {items.map((item, idx) => {
+          const offset = idx - center;
+          const restRotate = offset * restStepRotate;
+          const restX = offset * restStepX;
+          const restY = Math.abs(offset) * 6;
+
+          const fanRotate = offset * fanStepRotate;
+          const fanX = offset * fanStepX;
+          const fanY = Math.abs(offset) * 9;
+
+          const isFocused = hoveredIdx === idx;
+
+          return (
+            <motion.button
+              key={item.src}
+              type="button"
+              onClick={() => onSelect?.(idx)}
+              onMouseEnter={() => setHoveredIdx(idx)}
+              onFocus={() => {
+                setIsFanned(true);
+                setHoveredIdx(idx);
+              }}
+              animate={
+                reduced
+                  ? { x: offset * 60, y: 0, rotate: 0, scale: isFocused ? 1.04 : 1 }
+                  : {
+                      x: isFanned ? fanX : restX,
+                      y: isFocused ? fanY - 22 : isFanned ? fanY : restY,
+                      rotate: isFocused ? offset * 3 : isFanned ? fanRotate : restRotate,
+                      scale: isFocused ? 1.07 : 1,
+                    }
+              }
+              transition={SPRING_RUBBER}
+              style={{
+                zIndex: isFocused ? 30 : 10 + idx,
+              }}
+              className="group absolute aspect-[3/4] w-[165px] cursor-pointer overflow-hidden rounded-2xl border border-white/20 bg-[#141615] text-left shadow-2xl will-change-transform focus-visible:outline-2 focus-visible:outline-white sm:w-[205px]"
+            >
+              <img
+                src={item.src}
+                alt={item.title}
+                className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent"
+              />
+              <div data-keep-white="true" className="absolute inset-x-0 bottom-0 p-3">
+                <span className="inline-block rounded-full border border-white/25 bg-white/10 px-2 py-0.5 text-[9px] font-semibold tracking-wider text-white uppercase backdrop-blur-sm">
+                  {item.tag}
+                </span>
+                <p className="mt-1 line-clamp-1 text-xs font-bold text-white">
+                  {item.title}
+                </p>
+                <p className="line-clamp-1 text-[10px] text-[#D1D5DB]">
+                  {item.subtitle}
+                </p>
+              </div>
+            </motion.button>
+          );
+        })}
+      </div>
+    </>
   );
 }
 

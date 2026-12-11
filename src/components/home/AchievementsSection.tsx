@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
   Award,
@@ -93,12 +94,19 @@ const POSING_FAN_ITEMS: FanPhotoItem[] = [
   },
 ];
 
+const EMPTY_SUBSCRIBE = () => () => {};
+
 export function AchievementsSection({
   achievements,
 }: {
   achievements: AchievementDTO[];
 }) {
   const { reduced } = useTactileMotion();
+  const isClient = useSyncExternalStore(
+    EMPTY_SUBSCRIBE,
+    () => true,
+    () => false
+  );
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   const galleryPhotos: LightboxPhoto[] = [
@@ -116,9 +124,14 @@ export function AchievementsSection({
     })),
   ];
 
-  // Close Lightbox on Escape key
+  // Lock background scroll & handle keyboard navigation while Lightbox is open
   useEffect(() => {
     if (lightboxIdx === null) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setLightboxIdx(null);
@@ -135,13 +148,17 @@ export function AchievementsSection({
       }
     };
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [lightboxIdx, galleryPhotos.length]);
 
   return (
     <section
       id="achievements"
-      className="relative z-20 overflow-hidden border-t border-white/10 bg-[#0D0F0E] py-20 pb-28 sm:py-24 lg:py-28"
+      className="relative z-20 overflow-hidden border-t border-white/10 bg-[#0D0F0E] pt-20 pb-28 sm:pt-24 sm:pb-28 lg:py-28"
     >
       {/* Dynamic Spotlight & Dot-Matrix Parallax Backdrop (strictly behind cards & portrait photo) */}
       <DotMatrixSpotlightBackdrop
@@ -239,17 +256,17 @@ export function AchievementsSection({
         </div>
 
         {/* 4 Highlight Stat Bar with Spotlight Borders, Dot Reveal & Mechanical Odometer Counters */}
-        <div className="mt-14 grid grid-cols-2 gap-4 sm:mt-16 lg:grid-cols-4">
+        <div className="mt-14 grid grid-cols-2 gap-3 sm:mt-16 sm:gap-4 lg:grid-cols-4">
           <motion.div
             whileHover={reduced ? undefined : { y: -4 }}
             transition={SPRING_BOUNCY}
           >
-            <SpotlightCard className="h-full rounded-2xl border border-white/10 bg-[#141615]/85 p-5 backdrop-blur-md transition-colors hover:border-white/25">
+            <SpotlightCard className="h-full rounded-2xl border border-white/10 bg-[#141615]/85 p-3.5 backdrop-blur-md transition-colors hover:border-white/25 sm:p-5">
               <Award className="h-5 w-5 text-white" aria-hidden="true" />
-              <p className="mt-3 text-3xl font-bold text-white">
+              <p className="mt-3 whitespace-nowrap text-[clamp(1.05rem,4.2vw,1.3rem)] font-bold leading-tight text-white sm:text-2xl lg:text-3xl">
                 <OdometerCounter value={5} prefix="> " suffix=" NĂM" />
               </p>
-              <p className="mt-1 text-sm text-[#9CA3AF]">
+              <p className="mt-1 text-xs text-[#9CA3AF] sm:text-sm">
                 Kinh nghiệm Natural Bodybuilding
               </p>
             </SpotlightCard>
@@ -259,12 +276,12 @@ export function AchievementsSection({
             whileHover={reduced ? undefined : { y: -4 }}
             transition={SPRING_BOUNCY}
           >
-            <SpotlightCard className="h-full rounded-2xl border border-white/25 bg-[#141615]/90 p-5 backdrop-blur-md transition-colors hover:border-white/45">
+            <SpotlightCard className="h-full rounded-2xl border border-white/25 bg-[#141615]/90 p-3.5 backdrop-blur-md transition-colors hover:border-white/45 sm:p-5">
               <Medal className="h-5 w-5 text-white" aria-hidden="true" />
-              <p className="mt-3 text-3xl font-bold text-white">
+              <p className="mt-3 whitespace-nowrap text-[clamp(1rem,4.1vw,1.3rem)] font-bold leading-tight text-white sm:text-2xl lg:text-3xl">
                 <OdometerCounter value={1} prefix="TOP " suffix=" JUNIOR" />
               </p>
-              <p className="mt-1 text-sm text-[#9CA3AF]">
+              <p className="mt-1 text-xs text-[#9CA3AF] sm:text-sm">
                 Men&apos;s Bodybuilding Junior
               </p>
             </SpotlightCard>
@@ -274,12 +291,12 @@ export function AchievementsSection({
             whileHover={reduced ? undefined : { y: -4 }}
             transition={SPRING_BOUNCY}
           >
-            <SpotlightCard className="h-full rounded-2xl border border-white/10 bg-[#141615]/85 p-5 backdrop-blur-md transition-colors hover:border-white/25">
+            <SpotlightCard className="h-full rounded-2xl border border-white/10 bg-[#141615]/85 p-3.5 backdrop-blur-md transition-colors hover:border-white/25 sm:p-5">
               <Sparkles className="h-5 w-5 text-white" aria-hidden="true" />
-              <p className="mt-3 text-3xl font-bold text-white">
+              <p className="mt-3 whitespace-nowrap text-[clamp(1.05rem,4.2vw,1.3rem)] font-bold leading-tight text-white sm:text-2xl lg:text-3xl">
                 <OdometerCounter value={2} prefix="TOP " suffix=" OPEN" />
               </p>
-              <p className="mt-1 text-sm text-[#9CA3AF]">
+              <p className="mt-1 text-xs text-[#9CA3AF] sm:text-sm">
                 Bantamweight Global Classic / NPC
               </p>
             </SpotlightCard>
@@ -289,12 +306,12 @@ export function AchievementsSection({
             whileHover={reduced ? undefined : { y: -4 }}
             transition={SPRING_BOUNCY}
           >
-            <SpotlightCard className="h-full rounded-2xl border border-white/10 bg-[#141615]/85 p-5 backdrop-blur-md transition-colors hover:border-white/25">
+            <SpotlightCard className="h-full rounded-2xl border border-white/10 bg-[#141615]/85 p-3.5 backdrop-blur-md transition-colors hover:border-white/25 sm:p-5">
               <ShieldCheck className="h-5 w-5 text-white" aria-hidden="true" />
-              <p className="mt-3 text-3xl font-bold text-white">
+              <p className="mt-3 whitespace-nowrap text-[clamp(1.05rem,4.2vw,1.3rem)] font-bold leading-tight text-white sm:text-2xl lg:text-3xl">
                 <OdometerCounter value={100} suffix="%" />
               </p>
-              <p className="mt-1 text-sm text-[#9CA3AF]">
+              <p className="mt-1 text-xs text-[#9CA3AF] sm:text-sm">
                 Giáo án cá nhân hóa 1-1
               </p>
             </SpotlightCard>
@@ -302,18 +319,23 @@ export function AchievementsSection({
         </div>
 
         {/* Interactive Posing & Stage Fan Cards Gallery */}
-        <div className="mt-14 overflow-hidden rounded-2xl border border-white/10 bg-[#141615]/75 px-6 pt-7 pb-4 backdrop-blur-md">
+        <div className="mt-14 overflow-hidden rounded-2xl border border-white/10 bg-[#141615]/75 px-4 pt-6 pb-4 backdrop-blur-md sm:px-6 sm:pt-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <span className="text-[11px] font-semibold tracking-widest text-[#9CA3AF] uppercase">
-                Stage &amp; Posing Archive · Di chuột để xòe quạt
+                Stage &amp; Posing Archive ·{" "}
+                <span className="md:hidden">Chạm / Vuốt để khám phá</span>
+                <span className="hidden md:inline">Di chuột để xòe quạt</span>
               </span>
               <h3 className="mt-1 text-xl font-extrabold text-white uppercase sm:text-2xl">
                 BỘ SƯU TẬP POSING SÂN KHẤU TỰ NHIÊN
               </h3>
             </div>
             <span className="text-xs text-[#9CA3AF]">
-              Nhấn bất kỳ ảnh nào để xem độ phân giải gốc
+              <span className="md:hidden">Chạm bất kỳ ảnh nào để phóng to</span>
+              <span className="hidden md:inline">
+                Nhấn bất kỳ ảnh nào để xem độ phân giải gốc
+              </span>
             </span>
           </div>
 
@@ -324,88 +346,92 @@ export function AchievementsSection({
         </div>
       </div>
 
-      {/* Minimalist Full-Resolution Lightbox Modal (Escape & X to close) */}
-      <AnimatePresence>
-        {lightboxIdx !== null && galleryPhotos[lightboxIdx] && (
-          <motion.div
-            key="achievements-lightbox"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setLightboxIdx(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-xl"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Phóng to ảnh hình thể"
-          >
-            <motion.div
-              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
-              transition={SPRING_SNAPPY}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-4xl rounded-2xl border border-white/15 bg-[#141615]/95 p-4 shadow-2xl"
-            >
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div>
-                  <h4 className="text-lg font-bold text-white sm:text-xl">
-                    {galleryPhotos[lightboxIdx].title}
-                  </h4>
-                  <p className="text-xs text-[#9CA3AF] sm:text-sm">
-                    {galleryPhotos[lightboxIdx].subtitle}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setLightboxIdx(null)}
-                  aria-label="Đóng Lightbox"
-                  className="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:bg-white hover:text-[#0D0F0E]"
+      {/* Full-Resolution Lightbox Modal rendered via React Portal at z-[9999] above all sections */}
+      {isClient &&
+        createPortal(
+          <AnimatePresence>
+            {lightboxIdx !== null && galleryPhotos[lightboxIdx] && (
+              <motion.div
+                key="achievements-lightbox"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => setLightboxIdx(null)}
+                className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/92 p-3 backdrop-blur-xl sm:p-4"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Phóng to ảnh hình thể"
+              >
+                <motion.div
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
+                  transition={SPRING_SNAPPY}
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#141615]/95 p-3.5 shadow-2xl sm:p-4"
                 >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </div>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <h4 className="truncate text-base font-bold text-white sm:text-xl">
+                        {galleryPhotos[lightboxIdx].title}
+                      </h4>
+                      <p className="line-clamp-2 text-xs text-[#9CA3AF] sm:text-sm">
+                        {galleryPhotos[lightboxIdx].subtitle}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setLightboxIdx(null)}
+                      aria-label="Đóng Lightbox"
+                      className="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:bg-white hover:text-[#0D0F0E]"
+                    >
+                      <X className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  </div>
 
-              <div className="flex items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-black">
-                <img
-                  src={galleryPhotos[lightboxIdx].src}
-                  alt={galleryPhotos[lightboxIdx].title}
-                  className="max-h-[75vh] w-auto max-w-full object-contain"
-                />
-              </div>
+                  <div className="flex items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-black">
+                    <img
+                      src={galleryPhotos[lightboxIdx].src}
+                      alt={galleryPhotos[lightboxIdx].title}
+                      className="max-h-[68dvh] w-auto max-w-full object-contain sm:max-h-[75vh]"
+                    />
+                  </div>
 
-              <div className="mt-3 flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setLightboxIdx(
-                      (lightboxIdx - 1 + galleryPhotos.length) %
-                        galleryPhotos.length
-                    )
-                  }
-                  className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-sm font-medium text-white hover:bg-white hover:text-[#0D0F0E]"
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>Ảnh trước</span>
-                </button>
-                <span className="font-numeric text-sm text-[#9CA3AF]">
-                  {lightboxIdx + 1} / {galleryPhotos.length}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setLightboxIdx((lightboxIdx + 1) % galleryPhotos.length)
-                  }
-                  className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 text-sm font-medium text-white hover:bg-white hover:text-[#0D0F0E]"
-                >
-                  <span>Ảnh sau</span>
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIdx(
+                          (lightboxIdx - 1 + galleryPhotos.length) %
+                            galleryPhotos.length
+                        )
+                      }
+                      className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-medium text-white hover:bg-white hover:text-[#0D0F0E] sm:px-4 sm:text-sm"
+                    >
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      <span>Ảnh trước</span>
+                    </button>
+                    <span className="font-numeric text-xs text-[#9CA3AF] sm:text-sm">
+                      {lightboxIdx + 1} / {galleryPhotos.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIdx((lightboxIdx + 1) % galleryPhotos.length)
+                      }
+                      className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-medium text-white hover:bg-white hover:text-[#0D0F0E] sm:px-4 sm:text-sm"
+                    >
+                      <span>Ảnh sau</span>
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 }

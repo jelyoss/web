@@ -173,7 +173,7 @@ export function FeaturedSupplementsSection({
   return (
     <section
       id="supplements"
-      className="relative z-20 border-t border-white/10 bg-[#0D0F0E] py-20 lg:py-28"
+      className="relative z-20 border-t border-white/10 bg-[#0D0F0E] pt-20 pb-28 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

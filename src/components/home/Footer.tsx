@@ -82,7 +82,7 @@ export function Footer() {
   return (
     <footer
       id="join"
-      className="relative z-10 border-t border-white/10 bg-[#0D0F0E] pt-20 pb-24 lg:pb-12"
+      className="relative z-10 border-t border-white/10 bg-[#0D0F0E] pt-20 pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:pb-12"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 border-b border-white/10 pb-12 lg:grid-cols-12">

@@ -20,6 +20,7 @@ import {
 } from "framer-motion";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
+import { FOCUS_STAGES, FOCUS_STAGE_IDS } from "./Focus3DData";
 
 const MODEL_PATH = "/models/hau-posing.glb";
 
@@ -632,16 +633,16 @@ function StagePhysiqueLighting({
     const py = reducedMotion ? 0 : pointerRef.current.y;
     const p = runwayProgressRef.current;
 
-    // Emphasize crisp Rim Light highlight during Stage 2 Biceps & Delts zoom (0.25..0.55)
-    const stage2Focus =
-      THREE.MathUtils.smoothstep(p, 0.18, 0.36) *
-      (1 - THREE.MathUtils.smoothstep(p, 0.52, 0.72));
+    // Emphasize crisp Rim Light highlight during Focus 01 (Biceps/Delts, s≈1) and Focus 02 (Back/Lats, s≈2)
+    const upperSculptFocus =
+      THREE.MathUtils.smoothstep(p, 0.45, 1.0) *
+      (1 - THREE.MathUtils.smoothstep(p, 2.35, 3.05));
 
     if (dynamicRimRef.current) {
-      const targetX = THREE.MathUtils.lerp(-4.2, -2.6, stage2Focus) + px * 5.2;
-      const targetY = THREE.MathUtils.lerp(3.4, 2.5, stage2Focus) + py * 1.4;
+      const targetX = THREE.MathUtils.lerp(-4.2, -2.5, upperSculptFocus) + px * 5.2;
+      const targetY = THREE.MathUtils.lerp(3.4, 2.55, upperSculptFocus) + py * 1.4;
       const baseIntensity = theme === "light" ? 1.65 : 3.2;
-      const targetIntensity = baseIntensity * (1 + stage2Focus * 0.45);
+      const targetIntensity = baseIntensity * (1 + upperSculptFocus * 0.48);
 
       dynamicRimRef.current.position.x = THREE.MathUtils.lerp(
         dynamicRimRef.current.position.x,
@@ -802,13 +803,81 @@ function SilverParticleField({
 // Reusable scratch vectors (zero per-frame GC allocation)
 const SCRATCH_CAM = new THREE.Vector3();
 const SCRATCH_TARGET = new THREE.Vector3();
+const SCRATCH_PROJ = new THREE.Vector3();
+
+interface CameraPose {
+  camX: number;
+  camY: number;
+  camZ: number;
+  tgtX: number;
+  tgtY: number;
+  rotY: number;
+}
+
+function getStagePose(stageIdx: number, isDesktopWide: boolean): CameraPose {
+  const deg = Math.PI / 180;
+  switch (stageIdx) {
+    case 0:
+      // Stage 0 — Hero full-body front 3/4 stance (-6°)
+      return {
+        camX: 0.0,
+        camY: 0.16,
+        camZ: 5.55,
+        tgtX: 0.0,
+        tgtY: -0.04,
+        rotY: -6 * deg,
+      };
+    case 1:
+      // Focus 01 — Bắp tay & Cầu vai (+20° 3/4 angle)
+      return {
+        camX: isDesktopWide ? 0.36 : 0.22,
+        camY: isDesktopWide ? 0.72 : 0.68,
+        camZ: isDesktopWide ? 2.45 : 2.74,
+        tgtX: isDesktopWide ? -0.34 : 0.0,
+        tgtY: isDesktopWide ? 0.68 : 0.64,
+        rotY: 20 * deg,
+      };
+    case 2:
+      // Focus 02 — Lưng & Xô (rotated ~180° back view, zoomed onto lats & upper back)
+      return {
+        camX: isDesktopWide ? 0.18 : 0.06,
+        camY: isDesktopWide ? 0.62 : 0.60,
+        camZ: isDesktopWide ? 2.65 : 2.92,
+        tgtX: isDesktopWide ? -0.34 : 0.0,
+        tgtY: isDesktopWide ? 0.56 : 0.56,
+        rotY: 178 * deg,
+      };
+    case 3:
+      // Focus 03 — Cơ bụng (rotated back to front +4°, lowered onto core/abs)
+      return {
+        camX: isDesktopWide ? 0.06 : 0.04,
+        camY: isDesktopWide ? 0.24 : 0.26,
+        camZ: isDesktopWide ? 3.15 : 2.98,
+        tgtX: isDesktopWide ? -0.36 : 0.0,
+        tgtY: isDesktopWide ? 0.22 : 0.24,
+        rotY: 4 * deg,
+      };
+    default:
+      // Focus 04 — Cơ chân (lowered camera zooming onto quads & calves, -12° heroic stance)
+      return {
+        camX: isDesktopWide ? 0.12 : 0.05,
+        camY: isDesktopWide ? -0.44 : -0.42,
+        camZ: isDesktopWide ? 3.05 : 3.26,
+        tgtX: isDesktopWide ? -0.34 : 0.0,
+        tgtY: isDesktopWide ? -0.50 : -0.48,
+        rotY: -12 * deg,
+      };
+  }
+}
 
 /**
- * 4-Stage Scroll Camera Choreography + Constrained OrbitControls:
- * - Stage 1 (0% -> 25%): Hero full-body front 3/4 stance (-6°), framed cleanly in center/right open stage
- * - Stage 2 (25% -> 55%): Smooth close-up zoom onto Biceps & Delts (+18° rotation, Rim Light boost)
- * - Stage 3 (55% -> 80%): Gentle pull-back & vertical Y pan across Core / Abs (+4° front proportions)
- * - Stage 4 (80% -> 100%): Smooth fade out to opacity 0 + visibility: hidden before Section 02
+ * 5-Stage DOM-Anchored Scroll Camera Choreography + Constrained OrbitControls:
+ * - Stage 0 (0.0): Hero full-body front 3/4 stance (-6°)
+ * - Stage 1 (1.0): Focus 01 — Bắp tay & Vai (+20° close-up)
+ * - Stage 2 (2.0): Focus 02 — Lưng & Xô (+178° back showcase)
+ * - Stage 3 (3.0): Focus 03 — Cơ bụng (+4° front core zoom)
+ * - Stage 4 (4.0): Focus 04 — Cơ chân (-12° low-angle quads & calves)
+ * - Exit (4.22 -> 4.92): Smooth fade-out to opacity 0 + visibility: hidden AFTER Focus 04
  */
 function ChoreographyStageRig({
   runwayProgressRef,
@@ -832,6 +901,11 @@ function ChoreographyStageRig({
   const isDraggingRef = useRef(false);
   const userOrbitedRef = useRef(false);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const smoothArrowRef = useRef<{ x: number; y: number; initialized: boolean }>({
+    x: 0,
+    y: 0,
+    initialized: false,
+  });
 
   useEffect(() => {
     return () => {
@@ -859,57 +933,32 @@ function ChoreographyStageRig({
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    // Frame-rate independent equivalent of lerp factor ~0.05 at 60fps
-    const lerpFactor = 1 - Math.exp(-3.1 * dt);
-    const p = THREE.MathUtils.clamp(runwayProgressRef.current, 0, 1);
-    const isDesktopWide = state.size.width >= 1024;
+    // Frame-rate independent smooth damping (~0.06/frame at 60fps for crisp 180° turn responsiveness)
+    const lerpFactor = 1 - Math.exp(-3.6 * dt);
+    const s = THREE.MathUtils.clamp(runwayProgressRef.current, 0, 5);
+    const hasSideCard = state.size.width >= 768;
+    const isMobileViewport = !hasSideCard;
 
-    // Smooth Hermite weights between the 3 active camera keyframes
-    const toStage2 = THREE.MathUtils.smoothstep(p, 0.2, 0.44);
-    const toStage3 = THREE.MathUtils.smoothstep(p, 0.52, 0.74);
+    // Interpolate smoothly between adjacent stage poses (0..4) with calm plateau around each checkpoint
+    const clampedStage = THREE.MathUtils.clamp(s, 0, 4);
+    const idxA = Math.min(3, Math.floor(clampedStage));
+    const idxB = Math.min(4, idxA + 1);
+    const rawFrac = clampedStage - idxA;
+    const blend = THREE.MathUtils.smoothstep(rawFrac, 0.08, 0.92);
 
-    // Keyframe 1 (0% -> 25%): Hero full-body (-6° heroic 3/4 stance)
-    const cam1X = 0.0;
-    const cam1Y = 0.16;
-    const cam1Z = 5.55;
-    const tgt1X = 0.0;
-    const tgt1Y = -0.04;
-    const rot1Y = (-6 * Math.PI) / 180; // -6°
+    const poseA = getStagePose(idxA, hasSideCard);
+    const poseB = getStagePose(idxB, hasSideCard);
 
-    // Keyframe 2 (25% -> 55%): Close-up Biceps & Delts (+18° showcasing arm/shoulder peak)
-    // Shift target.x slightly negative on desktop so the close-up frames cleanly in the open right/center stage
-    const cam2X = isDesktopWide ? 0.36 : 0.48;
-    const cam2Y = 0.72;
-    const cam2Z = isDesktopWide ? 2.45 : 2.75;
-    const tgt2X = isDesktopWide ? -0.34 : 0.04;
-    const tgt2Y = 0.68;
-    const rot2Y = (18 * Math.PI) / 180; // +18° (within 15°–20°)
+    const baseCamX = THREE.MathUtils.lerp(poseA.camX, poseB.camX, blend);
+    const baseCamY = THREE.MathUtils.lerp(poseA.camY, poseB.camY, blend);
+    const baseCamZ = THREE.MathUtils.lerp(poseA.camZ, poseB.camZ, blend);
+    const baseTgtX = THREE.MathUtils.lerp(poseA.tgtX, poseB.tgtX, blend);
+    const baseTgtY = THREE.MathUtils.lerp(poseA.tgtY, poseB.tgtY, blend);
+    const baseRotY = THREE.MathUtils.lerp(poseA.rotY, poseB.rotY, blend);
 
-    // Keyframe 3 (55% -> 80%): Pull slightly out & glide down across Core / Abs
-    const cam3X = isDesktopWide ? 0.06 : 0.12;
-    const cam3Y = 0.24;
-    const cam3Z = isDesktopWide ? 3.2 : 3.5;
-    const tgt3X = isDesktopWide ? -0.36 : 0.0;
-    const tgt3Y = 0.22;
-    const rot3Y = (4 * Math.PI) / 180; // +4° front abdominal proportions
-
-    // Blend Stage 1 -> Stage 2 -> Stage 3 seamlessly
-    const camX12 = THREE.MathUtils.lerp(cam1X, cam2X, toStage2);
-    const camY12 = THREE.MathUtils.lerp(cam1Y, cam2Y, toStage2);
-    const camZ12 = THREE.MathUtils.lerp(cam1Z, cam2Z, toStage2);
-    const tgtX12 = THREE.MathUtils.lerp(tgt1X, tgt2X, toStage2);
-    const tgtY12 = THREE.MathUtils.lerp(tgt1Y, tgt2Y, toStage2);
-    const rotY12 = THREE.MathUtils.lerp(rot1Y, rot2Y, toStage2);
-
-    const baseCamX = THREE.MathUtils.lerp(camX12, cam3X, toStage3);
-    const baseCamY = THREE.MathUtils.lerp(camY12, cam3Y, toStage3);
-    const baseCamZ = THREE.MathUtils.lerp(camZ12, cam3Z, toStage3);
-    const baseTgtX = THREE.MathUtils.lerp(tgtX12, tgt3X, toStage3);
-    const baseTgtY = THREE.MathUtils.lerp(tgtY12, tgt3Y, toStage3);
-    const baseRotY = THREE.MathUtils.lerp(rotY12, rot3Y, toStage3);
-
-    // Subtle Cursor Parallax (dampened smoothly during close-up so anatomy stays tightly framed)
-    const parallaxScale = 1 - toStage2 * 0.4;
+    // Subtle Cursor Parallax (dampened during close-ups so anatomy stays framed)
+    const inFocusRatio = THREE.MathUtils.smoothstep(s, 0.3, 1.0);
+    const parallaxScale = 1 - inFocusRatio * 0.5;
     const maxCursorYaw = ((10 * Math.PI) / 180) * parallaxScale;
     const maxCursorPitch = ((4.5 * Math.PI) / 180) * parallaxScale;
     const cursorYaw =
@@ -953,6 +1002,114 @@ function ChoreographyStageRig({
       } else {
         state.camera.lookAt(SCRATCH_TARGET);
       }
+    }
+
+    // Both PC & Mobile: project live 3D muscle anchor onto the viewport white SVG callout arrow (0 React re-renders)
+    if (modelGroupRef.current && s >= 0.55 && s <= 4.48) {
+      const activeIdx = Math.min(4, Math.max(1, Math.round(s)));
+      const stageCfg = FOCUS_STAGES[activeIdx - 1];
+      const sourceEl = isMobileViewport
+        ? document.getElementById("jelyos-focus-pill")
+        : document.getElementById(`jelyos-focus-card-${stageCfg?.id ?? ""}`);
+      const pathEl = document.getElementById("jelyos-focus-path");
+      const originEl = document.getElementById("jelyos-focus-origin");
+      const targetEl = document.getElementById("jelyos-focus-target");
+
+      if (stageCfg && sourceEl && pathEl && targetEl) {
+        const srcRect = sourceEl.getBoundingClientRect();
+        if (srcRect.width > 0 && srcRect.height > 0) {
+          modelGroupRef.current.updateWorldMatrix(true, false);
+          SCRATCH_PROJ.set(
+            stageCfg.anchor3D[0],
+            stageCfg.anchor3D[1],
+            stageCfg.anchor3D[2]
+          );
+          SCRATCH_PROJ.applyMatrix4(modelGroupRef.current.matrixWorld);
+          SCRATCH_PROJ.project(state.camera);
+
+          const vw = Math.max(state.size.width, 1);
+          const vh = Math.max(state.size.height, 1);
+          const rawTx = (SCRATCH_PROJ.x * 0.5 + 0.5) * vw;
+          const rawTy = (-SCRATCH_PROJ.y * 0.5 + 0.5) * vh;
+
+          const minX = isMobileViewport
+            ? vw * 0.2
+            : Math.max(srcRect.right + 56, vw * 0.46);
+          const maxX = isMobileViewport ? vw * 0.8 : vw * 0.88;
+          const minY = isMobileViewport ? vh * 0.28 : vh * 0.2;
+          const maxY = isMobileViewport ? vh * 0.74 : vh * 0.8;
+
+          const clampedTx = THREE.MathUtils.clamp(rawTx, minX, maxX);
+          const clampedTy = THREE.MathUtils.clamp(rawTy, minY, maxY);
+
+          const arrowState = smoothArrowRef.current;
+          if (!arrowState.initialized) {
+            arrowState.x = clampedTx;
+            arrowState.y = clampedTy;
+            arrowState.initialized = true;
+          } else {
+            const arrowLerp = 1 - Math.exp(-9 * dt);
+            arrowState.x = THREE.MathUtils.lerp(arrowState.x, clampedTx, arrowLerp);
+            arrowState.y = THREE.MathUtils.lerp(arrowState.y, clampedTy, arrowLerp);
+          }
+
+          if (isMobileViewport) {
+            // Mobile: emerge directly from bottom center edge of rounded pill label
+            const startX = srcRect.left + srcRect.width * 0.5;
+            const startY = srcRect.bottom;
+            const elbowY = startY + 18;
+
+            const dx = arrowState.x - startX;
+            const dy = arrowState.y - elbowY;
+            const dist = Math.hypot(dx, dy) || 1;
+            const endX = arrowState.x - (dx / dist) * 11;
+            const endY = arrowState.y - (dy / dist) * 11;
+
+            pathEl.setAttribute(
+              "d",
+              `M ${startX.toFixed(1)} ${startY.toFixed(1)} L ${startX.toFixed(1)} ${elbowY.toFixed(1)} L ${endX.toFixed(1)} ${endY.toFixed(1)}`
+            );
+            originEl?.setAttribute("cx", startX.toFixed(1));
+            originEl?.setAttribute("cy", startY.toFixed(1));
+          } else {
+            // Desktop: emerge directly from right border edge of active Focus Card -> straight to 3D muscle
+            const startX = srcRect.right;
+            const rawStartY = srcRect.top + srcRect.height * 0.42;
+            const cardMinY = Math.max(srcRect.top + 32, 68);
+            const cardMaxY = Math.min(srcRect.bottom - 32, vh - 68);
+            const startY =
+              cardMinY <= cardMaxY
+                ? THREE.MathUtils.clamp(rawStartY, cardMinY, cardMaxY)
+                : THREE.MathUtils.clamp(rawStartY, 68, vh - 68);
+            const horizLead = THREE.MathUtils.clamp(
+              (arrowState.x - startX) * 0.34,
+              24,
+              72
+            );
+            const elbowX = startX + horizLead;
+
+            const dx = arrowState.x - elbowX;
+            const dy = arrowState.y - startY;
+            const dist = Math.hypot(dx, dy) || 1;
+            const endX = arrowState.x - (dx / dist) * 11;
+            const endY = arrowState.y - (dy / dist) * 11;
+
+            pathEl.setAttribute(
+              "d",
+              `M ${startX.toFixed(1)} ${startY.toFixed(1)} L ${elbowX.toFixed(1)} ${startY.toFixed(1)} L ${endX.toFixed(1)} ${endY.toFixed(1)}`
+            );
+            originEl?.setAttribute("cx", startX.toFixed(1));
+            originEl?.setAttribute("cy", startY.toFixed(1));
+          }
+
+          targetEl.setAttribute(
+            "transform",
+            `translate(${arrowState.x.toFixed(1)}, ${arrowState.y.toFixed(1)})`
+          );
+        }
+      }
+    } else if (smoothArrowRef.current.initialized) {
+      smoothArrowRef.current.initialized = false;
     }
   });
 
@@ -1029,8 +1186,8 @@ export function Hero3DScene({
 
   const rawRunwayProgress = useMotionValue(0);
   const smoothRunwayProgress = useSpring(rawRunwayProgress, {
-    stiffness: 100,
-    damping: 35,
+    stiffness: 105,
+    damping: 32,
     mass: 1,
   });
 
@@ -1063,45 +1220,96 @@ export function Hero3DScene({
     };
   }, []);
 
-  // Compute exact normalized progress [0..1] across #hero-stage-runway (from top of page until Section 02 enters)
+  // Compute DOM-anchored continuous stage coordinate [0..5]:
+  // 0 = Hero, 1 = Focus 01 (Arms), 2 = Focus 02 (Back 180°), 3 = Focus 03 (Core), 4 = Focus 04 (Legs), 5 = Section 02 entry
   useEffect(() => {
     const measureRunway = () => {
-      const runwayEl = document.getElementById("hero-stage-runway");
-      const vh = Math.max(window.innerHeight, 640);
-      if (runwayEl) {
-        const scrollable = Math.max(runwayEl.offsetHeight - vh * 0.85, 1);
-        const progress = THREE.MathUtils.clamp(window.scrollY / scrollable, 0, 1);
-        rawRunwayProgress.set(progress);
-      } else {
-        const progress = THREE.MathUtils.clamp(window.scrollY / (vh * 2.2), 0, 1);
-        rawRunwayProgress.set(progress);
+      const vh = Math.max(window.innerHeight, 560);
+      const scrollY = window.scrollY;
+
+      const focusAnchors = FOCUS_STAGE_IDS.map((id) => {
+        const el = document.getElementById(id);
+        if (!el) return null;
+        const rect = el.getBoundingClientRect();
+        return rect.top + scrollY + rect.height * 0.5 - vh * 0.5;
+      });
+
+      const allFound = focusAnchors.every((v): v is number => v !== null);
+      if (allFound) {
+        const runwayEl = document.getElementById("hero-stage-runway");
+        const achEl = document.getElementById("achievements");
+        const exitY = achEl
+          ? achEl.getBoundingClientRect().top + scrollY - vh * 0.16
+          : runwayEl
+          ? runwayEl.offsetTop + runwayEl.offsetHeight - vh * 0.25
+          : (focusAnchors[3] as number) + vh * 0.85;
+
+        const anchors = [
+          0,
+          Math.max(120, focusAnchors[0] as number),
+          Math.max((focusAnchors[0] as number) + 120, focusAnchors[1] as number),
+          Math.max((focusAnchors[1] as number) + 120, focusAnchors[2] as number),
+          Math.max((focusAnchors[2] as number) + 120, focusAnchors[3] as number),
+          Math.max((focusAnchors[3] as number) + 160, exitY),
+        ];
+
+        let stage = 0;
+        if (scrollY <= anchors[0]) {
+          stage = 0;
+        } else if (scrollY >= anchors[5]) {
+          stage = 5;
+        } else {
+          for (let i = 0; i < 5; i++) {
+            if (scrollY >= anchors[i] && scrollY <= anchors[i + 1]) {
+              const span = Math.max(anchors[i + 1] - anchors[i], 1);
+              stage = i + (scrollY - anchors[i]) / span;
+              break;
+            }
+          }
+        }
+        rawRunwayProgress.set(THREE.MathUtils.clamp(stage, 0, 5));
+        return;
       }
+
+      // Fallback before DOM sections hydrate
+      const runwayEl = document.getElementById("hero-stage-runway");
+      const scrollable = runwayEl
+        ? Math.max(runwayEl.offsetHeight - vh * 0.5, 1)
+        : vh * 4.2;
+      rawRunwayProgress.set(THREE.MathUtils.clamp((scrollY / scrollable) * 5, 0, 5));
     };
 
     measureRunway();
+    const t = setTimeout(measureRunway, 350);
     window.addEventListener("scroll", measureRunway, { passive: true });
     window.addEventListener("resize", measureRunway);
     return () => {
+      clearTimeout(t);
       window.removeEventListener("scroll", measureRunway);
       window.removeEventListener("resize", measureRunway);
     };
   }, [rawRunwayProgress]);
 
-  // Feed spring-damped progress into 3D rig + trigger Stage 4 clean fade-out from 80% -> 98%
+  // Feed spring-damped stage progress into 3D rig:
+  // Keep opacity === 1 through ALL 4 Focus stages (0..4.22), ONLY fade-out AFTER Focus 04 (4.22..4.92)
   useEffect(() => {
-    const applyProgress = (p: number) => {
-      runwayProgressRef.current = p;
-      setCanOrbitInteract(p < 0.24);
+    const applyProgress = (s: number) => {
+      runwayProgressRef.current = s;
+      // Expose live spring lag for fast-scroll velocity toast detector
+      document.documentElement.dataset.jelyosStageLag = Math.abs(
+        rawRunwayProgress.get() - s
+      ).toFixed(3);
+      setCanOrbitInteract(s < 0.45);
 
-      // Stage 4: Fade Canvas smoothly to opacity 0 from 80% -> 96%, then visibility: hidden
-      const fade = THREE.MathUtils.clamp(1 - (p - 0.8) / 0.16, 0, 1);
+      const fade =
+        s <= 4.22 ? 1 : THREE.MathUtils.clamp(1 - (s - 4.22) / 0.7, 0, 1);
       setCanvasOpacity(fade);
       setCanvasHidden(fade <= 0.01);
     };
 
     applyProgress(smoothRunwayProgress.get());
     return smoothRunwayProgress.on("change", applyProgress);
-  }, [smoothRunwayProgress]);
+  }, [smoothRunwayProgress, rawRunwayProgress]);
 
   useEffect(() => {
     const mq = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)");

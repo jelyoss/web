@@ -36,12 +36,21 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-snap-type: y proximity;
   overflow-x: hidden;
   background-color: #0D0F0E;
   color: #FFFFFF;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+.jelyos-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.jelyos-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Phones & tablets: prevent iOS Safari auto-zoom when focusing small form fields */
@@ -87,6 +96,7 @@ h1, h2, h3, .font-display {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+    scroll-snap-type: none;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -153,6 +163,9 @@ html[data-theme="light"] .bg-white\/10 {
 }
 html[data-theme="light"] .bg-white\/15 {
   background-color: rgba(15, 23, 42, 0.1) !important;
+}
+html[data-theme="light"] .bg-white\/35 {
+  background-color: rgba(15, 23, 42, 0.24) !important;
 }
 
 /* Solid white primary buttons/pills invert to Slate 900 with white text */
@@ -381,6 +394,39 @@ html[data-theme="light"] .jelyos-glint-sweep::after {
     rgba(15, 23, 42, 0.08) 50%,
     transparent 100%
   );
+}
+
+/* Best Option Coaching Card Accent (Monochrome Emerald-Platinum — High Contrast in Dark & Light) */
+[data-best-option-card="true"] {
+  border-color: rgba(52, 211, 153, 0.58) !important;
+  box-shadow:
+    0 24px 68px -12px rgba(16, 185, 129, 0.24),
+    0 20px 48px rgba(0, 0, 0, 0.72) !important;
+}
+html[data-theme="light"] [data-best-option-card="true"] {
+  border-color: #059669 !important;
+  background-color: #FFFFFF !important;
+  box-shadow:
+    0 24px 60px -12px rgba(5, 150, 105, 0.22),
+    0 16px 36px rgba(15, 23, 42, 0.12) !important;
+}
+html[data-theme="light"] [data-best-option-badge="true"] {
+  background-color: #059669 !important;
+  color: #FFFFFF !important;
+  border-color: #047857 !important;
+}
+html[data-theme="light"] [data-best-option-badge="true"] * {
+  color: #FFFFFF !important;
+}
+html[data-theme="light"] [data-best-option-card="true"] .text-emerald-300 {
+  color: #047857 !important;
+}
+html[data-theme="light"] [data-best-option-card="true"] .bg-emerald-400\/15 {
+  background-color: rgba(5, 150, 105, 0.1) !important;
+}
+html[data-theme="light"] [data-best-option-card="true"] .border-emerald-400\/40,
+html[data-theme="light"] [data-best-option-card="true"] .border-emerald-400\/50 {
+  border-color: rgba(5, 150, 105, 0.35) !important;
 }
 
 /* =========================================================

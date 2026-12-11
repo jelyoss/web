@@ -45,7 +45,7 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="relative z-20 border-t border-white/10 bg-[#0D0F0E] py-20 lg:py-24"
+      className="relative z-20 border-t border-white/10 bg-[#0D0F0E] pt-20 pb-28 lg:py-24"
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">

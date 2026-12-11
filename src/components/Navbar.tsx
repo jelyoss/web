@@ -99,32 +99,62 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Track active section on Home page for spring active pill highlight
+  // Track active section on Home page with Suspense-safe scroll spy + IntersectionObserver fallback
   useEffect(() => {
     if (pathname !== "/") return;
     const ids = ["top", "achievements", "coaching", "supplements"];
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (elements.length === 0) return;
+    let rafId = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveSection(visible[0].target.id);
+    const computeActiveSection = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      const vh = Math.max(window.innerHeight, 480);
+      const triggerY = scrollY + vh * 0.38;
+
+      let current = "top";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + scrollY;
+        if (top <= triggerY) {
+          current = id;
         }
-      },
-      {
-        rootMargin: "-20% 0px -50% 0px",
-        threshold: [0.1, 0.35, 0.6],
       }
-    );
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      // If scrolled near the very bottom of the page, highlight the last available section
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollY + vh >= docHeight - 60) {
+        for (let i = ids.length - 1; i >= 0; i--) {
+          if (document.getElementById(ids[i])) {
+            current = ids[i];
+            break;
+          }
+        }
+      }
+
+      setActiveSection((prev) => (prev === current ? prev : current));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== 0) return;
+      rafId = requestAnimationFrame(computeActiveSection);
+    };
+
+    computeActiveSection();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+
+    // Re-evaluate once async <Suspense> sections (#achievements, #coaching, #supplements) hydrate into DOM
+    const mainEl = document.querySelector("main") ?? document.body;
+    const mutationObserver = new MutationObserver(scheduleUpdate);
+    mutationObserver.observe(mainEl, { childList: true, subtree: true });
+
+    return () => {
+      if (rafId !== 0) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      mutationObserver.disconnect();
+    };
   }, [pathname]);
 
   // Close settings popovers on outside click or Escape
@@ -822,6 +852,8 @@ export function Navbar() {
                   key={`bottom-${link.href}`}
                   href={link.href}
                   aria-label={link.label}
+                  aria-current={active ? "page" : undefined}
+                  data-active-pill-text={active ? "true" : undefined}
                   onClick={(e) => {
                     if (link.href === "/store") {
                       e.preventDefault();
@@ -832,13 +864,21 @@ export function Navbar() {
                       setActiveSection(link.sectionId);
                     }
                   }}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors max-[359px]:h-9 max-[359px]:w-9 ${
+                  className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors max-[359px]:h-9 max-[359px]:w-9 ${
                     active
-                      ? "bg-white text-[#0D0F0E]"
+                      ? "text-[#0D0F0E]"
                       : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  {active && (
+                    <motion.span
+                      layoutId="bottom-dock-active-pill"
+                      transition={reduced ? { duration: 0.14 } : SPRING_MORPH}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full bg-white shadow-sm"
+                    />
+                  )}
+                  <Icon className="relative z-10 h-4 w-4" aria-hidden="true" />
                 </Link>
               );
             })}
@@ -846,13 +886,23 @@ export function Navbar() {
             <Link
               href="/calculator"
               aria-label="TDEE & Macro"
-              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors max-[359px]:h-9 max-[359px]:w-9 ${
+              aria-current={isCalculatorActive ? "page" : undefined}
+              data-active-pill-text={isCalculatorActive ? "true" : undefined}
+              className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors max-[359px]:h-9 max-[359px]:w-9 ${
                 isCalculatorActive
-                  ? "bg-white text-[#0D0F0E]"
+                  ? "text-[#0D0F0E]"
                   : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
               }`}
             >
-              <Calculator className="h-4 w-4" aria-hidden="true" />
+              {isCalculatorActive && (
+                <motion.span
+                  layoutId="bottom-dock-active-pill"
+                  transition={reduced ? { duration: 0.14 } : SPRING_MORPH}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full bg-white shadow-sm"
+                />
+              )}
+              <Calculator className="relative z-10 h-4 w-4" aria-hidden="true" />
             </Link>
 
             <span className="mx-0.5 h-5 w-px bg-white/15" aria-hidden="true" />
