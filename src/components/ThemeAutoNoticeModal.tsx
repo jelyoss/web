@@ -63,8 +63,8 @@ export function ThemeAutoNoticeModal() {
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
               <button
                 type="button"
-                onClick={() => {
-                  setThemeMode("dark");
+                onClick={(e) => {
+                  setThemeMode("dark", e);
                   dismissThemeAutoNotice();
                 }}
                 className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-[#0D0F0E] transition-colors hover:bg-[#E5E7EB]"
@@ -75,8 +75,8 @@ export function ThemeAutoNoticeModal() {
 
               <button
                 type="button"
-                onClick={() => {
-                  setThemeMode("light");
+                onClick={(e) => {
+                  setThemeMode("light", e);
                   dismissThemeAutoNotice();
                 }}
                 className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 text-xs font-medium text-white transition-colors hover:bg-white/15"

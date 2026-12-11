@@ -2,28 +2,37 @@ import React, { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { MacroCalculatorClient } from "@/components/calculator/MacroCalculatorClient";
 import { Footer } from "@/components/home/Footer";
+import { FALLBACK_PACKAGES } from "@/lib/fallback-catalog";
 import type { CoachingPackageDTO } from "@/types/domain";
 
 async function CalculatorData() {
-  const rawPackages = await prisma.coachingPackage.findMany({
-    orderBy: { sortOrder: "asc" },
-  });
+  let packages: CoachingPackageDTO[] = FALLBACK_PACKAGES;
 
-  const packages: CoachingPackageDTO[] = rawPackages.map((p) => ({
-    id: p.id,
-    title: p.title,
-    slug: p.slug,
-    subtitle: p.subtitle,
-    description: p.description,
-    price: p.price,
-    durationWeeks: p.durationWeeks,
-    badge: p.badge,
-    features: Array.isArray(p.features)
-      ? p.features.map((f) => String(f))
-      : [],
-    isHighlighted: p.isHighlighted,
-    sortOrder: p.sortOrder,
-  }));
+  try {
+    const rawPackages = await prisma.coachingPackage.findMany({
+      orderBy: { sortOrder: "asc" },
+    });
+
+    if (rawPackages.length > 0) {
+      packages = rawPackages.map((p) => ({
+        id: p.id,
+        title: p.title,
+        slug: p.slug,
+        subtitle: p.subtitle,
+        description: p.description,
+        price: p.price,
+        durationWeeks: p.durationWeeks,
+        badge: p.badge,
+        features: Array.isArray(p.features)
+          ? p.features.map((f) => String(f))
+          : [],
+        isHighlighted: p.isHighlighted,
+        sortOrder: p.sortOrder,
+      }));
+    }
+  } catch {
+    // Graceful fallback when DATABASE_URL is not configured locally
+  }
 
   return <MacroCalculatorClient packages={packages} />;
 }

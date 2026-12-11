@@ -6,10 +6,83 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import type { AuthUser, CartItem, CoachingPackageDTO } from "@/types/domain";
+
+export type ThemeTransitionOrigin =
+  | React.MouseEvent<HTMLElement>
+  | HTMLElement
+  | { x: number; y: number }
+  | null
+  | undefined;
+
+interface ViewTransitionLike {
+  ready: Promise<void>;
+  finished: Promise<void>;
+  updateCallbackDone: Promise<void>;
+  skipTransition: () => void;
+}
+
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (
+    callback: () => void | Promise<void>
+  ) => ViewTransitionLike;
+};
+
+function resolveThemeOrigin(origin?: ThemeTransitionOrigin): {
+  x: number;
+  y: number;
+} {
+  if (typeof window === "undefined") {
+    return { x: 0, y: 0 };
+  }
+
+  const fallback = {
+    x: window.innerWidth / 2,
+    y: window.innerHeight / 2,
+  };
+
+  if (!origin) return fallback;
+
+  if (
+    "x" in origin &&
+    "y" in origin &&
+    typeof origin.x === "number" &&
+    typeof origin.y === "number"
+  ) {
+    return { x: origin.x, y: origin.y };
+  }
+
+  if (typeof HTMLElement !== "undefined" && origin instanceof HTMLElement) {
+    const rect = origin.getBoundingClientRect();
+    if (rect.width > 0 || rect.height > 0) {
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      };
+    }
+    return fallback;
+  }
+
+  if ("currentTarget" in origin && origin.currentTarget) {
+    const rect = origin.currentTarget.getBoundingClientRect();
+    if (rect.width > 0 || rect.height > 0) {
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+      };
+    }
+    if (origin.clientX > 0 || origin.clientY > 0) {
+      return { x: origin.clientX, y: origin.clientY };
+    }
+  }
+
+  return fallback;
+}
 
 export interface SupplementTransitionState {
   active: boolean;
@@ -60,8 +133,8 @@ interface AppContextValue {
   toggleModelMaterialMode: () => void;
 
   theme: "dark" | "light";
-  setThemeMode: (mode: "dark" | "light") => void;
-  toggleTheme: () => void;
+  setThemeMode: (mode: "dark" | "light", origin?: ThemeTransitionOrigin) => void;
+  toggleTheme: (origin?: ThemeTransitionOrigin) => void;
 
   themeAutoNotice: { open: boolean; reason: string } | null;
   dismissThemeAutoNotice: () => void;
@@ -104,6 +177,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     "stage-tan" | "obsidian-marble"
   >("stage-tan");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const themeRef = useRef<"dark" | "light">("dark");
+  const activeThemeTransitionIdRef = useRef(0);
+  const fallbackThemeTimerRef = useRef<number | null>(null);
   const [themeAutoNotice, setThemeAutoNotice] = useState<{
     open: boolean;
     reason: string;
@@ -130,9 +206,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const isEvening = hour >= 19 || hour < 6;
 
       if (savedTheme === "light" || savedTheme === "dark") {
+        themeRef.current = savedTheme;
         setTheme(savedTheme);
         document.documentElement.dataset.theme = savedTheme;
       } else if (isChromeDark || isEvening) {
+        themeRef.current = "dark";
         setTheme("dark");
         document.documentElement.dataset.theme = "dark";
         if (!noticeSeen) {
@@ -150,30 +228,139 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setThemeAutoNotice({ open: true, reason });
         }
       } else {
+        themeRef.current = "light";
         setTheme("light");
         document.documentElement.dataset.theme = "light";
       }
     }
   }, []);
 
-  const setThemeMode = useCallback((mode: "dark" | "light") => {
-    setTheme(mode);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("jelyos_theme_v1", mode);
-      document.documentElement.dataset.theme = mode;
-    }
+  useEffect(() => {
+    return () => {
+      if (fallbackThemeTimerRef.current !== null) {
+        window.clearTimeout(fallbackThemeTimerRef.current);
+      }
+    };
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
-      if (typeof window !== "undefined") {
-        localStorage.setItem("jelyos_theme_v1", next);
-        document.documentElement.dataset.theme = next;
+  const applyThemeWithCircularTransition = useCallback(
+    (next: "dark" | "light", origin?: ThemeTransitionOrigin) => {
+      if (typeof window === "undefined") {
+        themeRef.current = next;
+        setTheme(next);
+        return;
       }
-      return next;
-    });
-  }, []);
+
+      const root = document.documentElement;
+      const commitTheme = () => {
+        themeRef.current = next;
+        localStorage.setItem("jelyos_theme_v1", next);
+        root.dataset.theme = next;
+        setTheme(next);
+      };
+
+      if (themeRef.current === next) {
+        commitTheme();
+        return;
+      }
+
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (prefersReducedMotion) {
+        commitTheme();
+        return;
+      }
+
+      const doc = document as DocumentWithViewTransition;
+
+      // Graceful smooth color fallback if browser doesn't support View Transitions API
+      if (typeof doc.startViewTransition !== "function") {
+        if (fallbackThemeTimerRef.current !== null) {
+          window.clearTimeout(fallbackThemeTimerRef.current);
+        }
+        root.classList.add("theme-fallback-transition");
+        commitTheme();
+        fallbackThemeTimerRef.current = window.setTimeout(() => {
+          root.classList.remove("theme-fallback-transition");
+          fallbackThemeTimerRef.current = null;
+        }, 360);
+        return;
+      }
+
+      const { x, y } = resolveThemeOrigin(origin);
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      activeThemeTransitionIdRef.current += 1;
+      const transitionId = activeThemeTransitionIdRef.current;
+
+      if (fallbackThemeTimerRef.current !== null) {
+        window.clearTimeout(fallbackThemeTimerRef.current);
+        fallbackThemeTimerRef.current = null;
+      }
+      root.classList.remove("theme-fallback-transition");
+
+      // Disable CSS * transitions BEFORE capturing old/new snapshots so colors never bleed
+      root.classList.add("theme-view-transitioning");
+
+      const transition = doc.startViewTransition(() => {
+        themeRef.current = next;
+        localStorage.setItem("jelyos_theme_v1", next);
+        root.dataset.theme = next;
+        flushSync(() => {
+          setTheme(next);
+        });
+      });
+
+      transition.ready
+        .then(() => {
+          root.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 500,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        })
+        .catch(() => {
+          // Safely ignore abort if interrupted by another rapid click
+        });
+
+      transition.finished
+        .catch(() => {})
+        .finally(() => {
+          if (activeThemeTransitionIdRef.current === transitionId) {
+            root.classList.remove("theme-view-transitioning");
+          }
+        });
+    },
+    []
+  );
+
+  const setThemeMode = useCallback(
+    (mode: "dark" | "light", origin?: ThemeTransitionOrigin) => {
+      applyThemeWithCircularTransition(mode, origin);
+    },
+    [applyThemeWithCircularTransition]
+  );
+
+  const toggleTheme = useCallback(
+    (origin?: ThemeTransitionOrigin) => {
+      const next = themeRef.current === "dark" ? "light" : "dark";
+      applyThemeWithCircularTransition(next, origin);
+    },
+    [applyThemeWithCircularTransition]
+  );
 
   const dismissThemeAutoNotice = useCallback(() => {
     setThemeAutoNotice(null);

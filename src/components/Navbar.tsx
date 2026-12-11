@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useMotionValue } from "framer-motion";
 import {
   Dumbbell,
   ShoppingBag,
@@ -22,19 +22,31 @@ import {
   Home,
   Medal,
   Store,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
-import { stageMorphBridge } from "@/lib/stageMorphBridge";
+import {
+  MorphTooltip,
+  PhysicsToggleSwitch,
+  RollLink,
+  RubberDockItem,
+  SPRING_BOUNCY,
+  SPRING_MORPH,
+  SPRING_SNAPPY,
+  useTactileMotion,
+} from "@/components/motion";
 
 const NAV_LINKS = [
-  { label: "Trang chủ", href: "/#top", sectionId: "top", icon: Home },
-  { label: "Thành tích", href: "/#achievements", sectionId: "achievements", icon: Medal },
-  { label: "Gói Coaching", href: "/#coaching", sectionId: "coaching", icon: Dumbbell },
-  { label: "Cửa hàng", href: "/store", sectionId: "supplements", icon: Store },
+  { index: "01", label: "Trang chủ", href: "/#top", sectionId: "top", icon: Home },
+  { index: "02", label: "Thành tích", href: "/#achievements", sectionId: "achievements", icon: Medal },
+  { index: "03", label: "Gói Coaching", href: "/#coaching", sectionId: "coaching", icon: Dumbbell },
+  { index: "04", label: "Cửa hàng", href: "/store", sectionId: "supplements", icon: Store },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
+  const { reduced } = useTactileMotion();
   const {
     user,
     logout,
@@ -53,12 +65,25 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [dockSettingsOpen, setDockSettingsOpen] = useState(false);
+  const [tabletMenuOpen, setTabletMenuOpen] = useState(false);
+  const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [dockTooltip, setDockTooltip] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string>("top");
   const [isScrolled, setIsScrolled] = useState(false);
   const settingsRef = useRef<HTMLDivElement>(null);
   const dockSettingsRef = useRef<HTMLDivElement>(null);
+  const dockMouseY = useMotionValue(Infinity);
 
-  // Morph top navbar -> left vertical dock when scrollY > 80px
+  // Sync CSS variable --dock-offset so desktop main content reserves safe left buffer when Dock is visible
+  useEffect(() => {
+    const offset = !isScrolled ? "0px" : dockCollapsed ? "64px" : "88px";
+    document.documentElement.style.setProperty("--dock-offset", offset);
+    return () => {
+      document.documentElement.style.setProperty("--dock-offset", "0px");
+    };
+  }, [isScrolled, dockCollapsed]);
+
+  // Morph top navbar -> left vertical Rubber Dock when scrollY > 80px
   useEffect(() => {
     const onScroll = () => {
       const scrolled = window.scrollY > 80;
@@ -74,7 +99,7 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Track active section on Home page for white pill highlight
+  // Track active section on Home page for spring active pill highlight
   useEffect(() => {
     if (pathname !== "/") return;
     const ids = ["top", "achievements", "coaching", "supplements"];
@@ -147,7 +172,6 @@ export function Navbar() {
   const isCalculatorActive = pathname === "/calculator";
 
   const handleHomeShowcaseTrigger = (e?: React.MouseEvent) => {
-    stageMorphBridge.homeShowcaseStartTime = performance.now();
     if (pathname === "/") {
       e?.preventDefault();
       setActiveSection("top");
@@ -156,67 +180,73 @@ export function Navbar() {
   };
 
   const renderSettingsMenu = (positionClass: string) => (
-    <div className={positionClass}>
+    <motion.div
+      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -6 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -6 }}
+      transition={SPRING_SNAPPY}
+      className={positionClass}
+    >
       <p className="px-3 py-1.5 text-[10px] font-semibold tracking-widest text-[#9CA3AF] uppercase">
         Hiển thị &amp; 3D
       </p>
 
-      <button
-        type="button"
-        onClick={toggle3D}
-        className="flex min-h-[40px] w-full cursor-pointer items-center justify-between rounded-xl px-3 text-xs font-medium text-[#D1D5DB] transition-colors hover:bg-white/10 hover:text-white"
-      >
+      <div className="flex min-h-[42px] w-full items-center justify-between rounded-xl px-3 text-xs font-medium text-[#D1D5DB] transition-colors hover:bg-white/5 hover:text-white">
         <span className="flex items-center gap-2">
           <Box className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Mô hình 3D</span>
         </span>
-        <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-white">
-          {is3DEnabled ? "Bật" : "Tắt"}
-        </span>
-      </button>
+        <PhysicsToggleSwitch
+          checked={is3DEnabled}
+          onToggle={toggle3D}
+          mode="boolean"
+          ariaLabel="Bật hoặc tắt mô hình 3D"
+        />
+      </div>
 
       {is3DEnabled && theme === "dark" && (
         <button
           type="button"
           onClick={toggleModelMaterialMode}
-          className="flex min-h-[40px] w-full cursor-pointer items-center justify-between rounded-xl px-3 text-xs font-medium text-[#D1D5DB] transition-colors hover:bg-white/10 hover:text-white"
+          className="flex min-h-[42px] w-full cursor-pointer items-center justify-between rounded-xl px-3 text-xs font-medium text-[#D1D5DB] transition-colors hover:bg-white/10 hover:text-white"
         >
           <span className="flex items-center gap-2">
             <Palette className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Chất liệu</span>
           </span>
-          <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-white">
+          <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold text-white">
             {modelMaterialMode === "stage-tan" ? "Stage Tan" : "Obsidian"}
           </span>
         </button>
       )}
 
-      <button
-        type="button"
-        onClick={toggleTheme}
-        className="flex min-h-[40px] w-full cursor-pointer items-center justify-between rounded-xl px-3 text-xs font-medium text-[#D1D5DB] transition-colors hover:bg-white/10 hover:text-white"
-      >
+      <div className="flex min-h-[42px] w-full items-center justify-between rounded-xl px-3 text-xs font-medium text-[#D1D5DB] transition-colors hover:bg-white/5 hover:text-white">
         <span className="flex items-center gap-2">
           {theme === "dark" ? (
             <Moon className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
             <Sun className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          <span>Giao diện</span>
+          <span>Giao diện ({theme === "dark" ? "Tối" : "Sáng"})</span>
         </span>
-        <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-white">
-          {theme === "dark" ? "Tối" : "Sáng"}
-        </span>
-      </button>
-    </div>
+        <PhysicsToggleSwitch
+          checked={theme === "light"}
+          onToggle={toggleTheme}
+          mode="theme"
+          ariaLabel="Chuyển giao diện Sáng / Tối"
+        />
+      </div>
+    </motion.div>
   );
 
   return (
     <>
-      {/* TOP HORIZONTAL NAVBAR (Visible on mobile always, and on desktop when scrollY <= 80px) */}
+      {/* TOP HORIZONTAL NAVBAR (Visible on <1024px always, and on desktop lg+ when scrollY <= 80px) */}
       <header
         className={`sticky top-0 z-40 border-b border-white/10 bg-[#0D0F0E]/85 backdrop-blur-xl transition-all duration-300 ease-out ${
-          isScrolled ? "md:-translate-y-full md:opacity-0 md:pointer-events-none" : "translate-y-0 opacity-100"
+          isScrolled
+            ? "lg:-translate-y-full lg:opacity-0 lg:pointer-events-none"
+            : "translate-y-0 opacity-100"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
@@ -226,68 +256,102 @@ export function Navbar() {
             onClick={handleHomeShowcaseTrigger}
             className="group flex min-h-[40px] shrink-0 items-center gap-2.5 rounded-full pr-1 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors duration-200 group-hover:bg-white group-hover:text-[#0D0F0E]">
+            <motion.span
+              whileHover={reduced ? undefined : { rotate: -12, scale: 1.06 }}
+              transition={SPRING_BOUNCY}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors duration-200 group-hover:bg-white group-hover:text-[#0D0F0E]"
+            >
               <Dumbbell className="h-4 w-4" aria-hidden="true" />
-            </span>
+            </motion.span>
             <div className="flex flex-col leading-none">
               <span className="whitespace-nowrap text-base font-bold tracking-tight text-white sm:text-lg">
                 JELYOS <span className="font-light text-[#9CA3AF]">COACHING</span>
               </span>
-              <span className="hidden whitespace-nowrap text-[10px] font-medium tracking-widest text-[#9CA3AF] uppercase sm:block">
+              <span className="hidden whitespace-nowrap text-[10px] font-medium tracking-widest text-[#9CA3AF] uppercase 2xl:block">
                 Nguyễn Trung Hậu · Natural Athlete
               </span>
             </div>
           </Link>
 
-          {/* Desktop Nav Links with Active White Pill Highlight */}
+          {/* Desktop Nav Links with RollLink (01..05) + Spring Sliding Active Pill */}
           <nav
             aria-label="Điều hướng chính"
-            className="hidden items-center gap-1 rounded-full border border-white/10 bg-[#141615]/80 p-1 lg:flex"
+            className="hidden items-center gap-0.5 rounded-full border border-white/10 bg-[#141615]/80 p-1 lg:flex xl:gap-1"
           >
             {NAV_LINKS.map((link) => {
               const active = isNavActive(link);
               return (
-                <Link
+                <div
                   key={link.href}
-                  href={link.href}
-                  onClick={(e) => {
-                    if (link.href === "/store") {
-                      e.preventDefault();
-                      triggerSupplementTransition("store", e.currentTarget);
-                    } else if (link.sectionId === "top") {
-                      handleHomeShowcaseTrigger(e);
-                    } else if (pathname === "/" && link.sectionId) {
-                      setActiveSection(link.sectionId);
-                    }
-                  }}
-                  className={`flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-white ${
-                    active
-                      ? "bg-white text-[#0D0F0E] shadow-sm"
-                      : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
-                  }`}
+                  className="relative"
+                  data-active-pill-text={active ? "true" : undefined}
                 >
-                  {link.label}
-                </Link>
+                  {active && (
+                    <motion.span
+                      layoutId="desktop-nav-active-pill"
+                      transition={reduced ? { duration: 0.12 } : SPRING_MORPH}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full bg-white shadow-sm"
+                    />
+                  )}
+                  <RollLink
+                    href={link.href}
+                    index={link.index}
+                    label={link.label}
+                    active={active}
+                    onClick={(e) => {
+                      if (link.href === "/store") {
+                        e.preventDefault();
+                        triggerSupplementTransition("store", e.currentTarget);
+                      } else if (link.sectionId === "top") {
+                        handleHomeShowcaseTrigger(e);
+                      } else if (pathname === "/" && link.sectionId) {
+                        setActiveSection(link.sectionId);
+                      }
+                    }}
+                    className={`relative z-10 flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white xl:px-2.5 ${
+                      active
+                        ? "text-[#0D0F0E]"
+                        : "text-[#9CA3AF] hover:text-white"
+                    }`}
+                  />
+                </div>
               );
             })}
-            <Link
-              href="/calculator"
-              className={`flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-white ${
-                isCalculatorActive
-                  ? "bg-white text-[#0D0F0E] shadow-sm"
-                  : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
-              }`}
+
+            <div
+              className="relative"
+              data-active-pill-text={isCalculatorActive ? "true" : undefined}
             >
-              <Calculator className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>TDEE &amp; Macro</span>
-            </Link>
+              {isCalculatorActive && (
+                <motion.span
+                  layoutId="desktop-nav-active-pill"
+                  transition={reduced ? { duration: 0.12 } : SPRING_MORPH}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full bg-white shadow-sm"
+                />
+              )}
+              <RollLink
+                href="/calculator"
+                index="05"
+                label="TDEE & Macro"
+                active={isCalculatorActive}
+                icon={<Calculator className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                className={`relative z-10 flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white xl:px-2.5 ${
+                  isCalculatorActive
+                    ? "text-[#0D0F0E]"
+                    : "text-[#9CA3AF] hover:text-white"
+                }`}
+              />
+            </div>
           </nav>
 
           {/* Actions: Display Settings Popover + Cart + Auth */}
           <div className="flex shrink-0 items-center gap-2">
             <div ref={settingsRef} className="relative hidden sm:block">
-              <button
+              <motion.button
                 type="button"
+                whileTap={reduced ? undefined : { scale: 0.94 }}
                 onClick={() => setSettingsOpen((prev) => !prev)}
                 aria-expanded={settingsOpen}
                 aria-label="Tùy chỉnh hiển thị 3D và giao diện"
@@ -299,27 +363,30 @@ export function Navbar() {
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden xl:inline">Tùy chỉnh</span>
-              </button>
+                <span className="hidden 2xl:inline">Tùy chỉnh</span>
+              </motion.button>
 
-              {settingsOpen &&
-                renderSettingsMenu(
-                  "absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-white/15 bg-[#141615]/95 p-2 shadow-2xl backdrop-blur-xl"
-                )}
+              <AnimatePresence>
+                {settingsOpen &&
+                  renderSettingsMenu(
+                    "absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-white/15 bg-[#141615]/95 p-2 shadow-2xl backdrop-blur-xl"
+                  )}
+              </AnimatePresence>
             </div>
 
-            <button
+            <motion.button
               type="button"
+              whileTap={reduced ? undefined : { scale: 0.94 }}
               onClick={() => setCartOpen(true)}
               aria-label={`Mở giỏ hàng (${totalQuantity} sản phẩm)`}
               className="relative flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-white transition-colors duration-150 hover:border-white/30 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden xl:inline">Giỏ hàng</span>
+              <span className="hidden 2xl:inline">Giỏ hàng</span>
               <span className="tabular-nums inline-flex min-h-[20px] min-w-[20px] items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-[#0D0F0E]">
                 {totalQuantity}
               </span>
-            </button>
+            </motion.button>
 
             {user ? (
               <div className="hidden items-center gap-1.5 md:flex">
@@ -377,191 +444,383 @@ export function Navbar() {
               aria-expanded={mobileOpen}
               className="flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors duration-150 hover:bg-white/10 lg:hidden"
             >
-              {mobileOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              )}
+              <motion.span
+                animate={{ rotate: mobileOpen ? 90 : 0 }}
+                transition={SPRING_SNAPPY}
+              >
+                {mobileOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                )}
+              </motion.span>
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
-        {mobileOpen && (
-          <div className="border-t border-white/10 bg-[#0D0F0E]/95 px-4 py-4 backdrop-blur-xl lg:hidden">
-            <nav className="flex flex-col gap-1">
-              {NAV_LINKS.map((link) => {
-                const active = isNavActive(link);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={(e) => {
-                      setMobileOpen(false);
-                      if (link.href === "/store") {
-                        e.preventDefault();
-                        triggerSupplementTransition("store", e.currentTarget);
-                      } else if (link.sectionId === "top") {
-                        handleHomeShowcaseTrigger(e);
-                      }
-                    }}
-                    className={`flex min-h-[44px] items-center rounded-xl px-3 text-base font-medium transition-colors duration-150 ${
-                      active
-                        ? "bg-white text-[#0D0F0E]"
-                        : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-              <Link
-                href="/calculator"
-                onClick={() => setMobileOpen(false)}
-                className={`flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-base font-medium transition-colors duration-150 ${
-                  isCalculatorActive
-                    ? "bg-white text-[#0D0F0E]"
-                    : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <Calculator className="h-4 w-4" aria-hidden="true" />
-                <span>Tính TDEE &amp; Macro</span>
-              </Link>
-              <Link
-                href="/dashboard"
-                onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-base font-medium text-[#9CA3AF] transition-colors duration-150 hover:bg-white/10 hover:text-white"
-              >
-                <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
-                <span>Trang Học viên (/dashboard)</span>
-              </Link>
-              <button
-                type="button"
-                onClick={toggle3D}
-                className="flex min-h-[44px] items-center justify-between rounded-xl px-3 text-base font-medium text-[#9CA3AF] hover:bg-white/10"
-              >
-                <span className="flex items-center gap-2">
-                  <Box className="h-4 w-4" aria-hidden="true" />
-                  <span>Hiệu ứng 3D</span>
-                </span>
-                <span className="text-xs font-semibold text-white">
-                  {is3DEnabled ? "Đang bật" : "Đang tắt"}
-                </span>
-              </button>
-              {is3DEnabled && theme === "dark" && (
-                <button
-                  type="button"
-                  onClick={toggleModelMaterialMode}
-                  className="flex min-h-[44px] items-center justify-between rounded-xl px-3 text-base font-medium text-[#9CA3AF] hover:bg-white/10"
-                >
-                  <span className="flex items-center gap-2">
-                    <Palette className="h-4 w-4" aria-hidden="true" />
-                    <span>Chất liệu 3D</span>
-                  </span>
-                  <span className="text-xs font-semibold text-white">
-                    {modelMaterialMode === "stage-tan" ? "Stage Tan" : "Obsidian"}
-                  </span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="flex min-h-[44px] items-center justify-between rounded-xl px-3 text-base font-medium text-[#9CA3AF] hover:bg-white/10"
-              >
-                <span className="flex items-center gap-2">
-                  {theme === "dark" ? (
-                    <Sun className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Moon className="h-4 w-4" aria-hidden="true" />
-                  )}
-                  <span>Giao diện</span>
-                </span>
-                <span className="text-xs font-semibold text-white">
-                  {theme === "dark" ? "Tối (Dark)" : "Sáng (Light)"}
-                </span>
-              </button>
-            </nav>
-
-            <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-4">
-              {user ? (
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-sm text-white">
-                    <UserIcon className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
-                    <span className="font-semibold">{user.fullName}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {user.role === "ADMIN" && (
+        {/* Mobile Navigation Drawer with Spring Stagger */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
+              transition={SPRING_SNAPPY}
+              className="border-t border-white/10 bg-[#0D0F0E]/95 px-4 py-4 backdrop-blur-xl lg:hidden"
+            >
+              <nav className="flex flex-col gap-1">
+                {NAV_LINKS.map((link, idx) => {
+                  const active = isNavActive(link);
+                  return (
+                    <motion.div
+                      key={link.href}
+                      initial={reduced ? undefined : { opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ ...SPRING_SNAPPY, delay: idx * 0.04 }}
+                    >
                       <Link
-                        href="/admin"
-                        onClick={() => setMobileOpen(false)}
-                        className="flex min-h-[40px] items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-bold text-[#0D0F0E]"
+                        href={link.href}
+                        onClick={(e) => {
+                          setMobileOpen(false);
+                          if (link.href === "/store") {
+                            e.preventDefault();
+                            triggerSupplementTransition("store", e.currentTarget);
+                          } else if (link.sectionId === "top") {
+                            handleHomeShowcaseTrigger(e);
+                          }
+                        }}
+                        className={`flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 text-base font-medium transition-colors duration-150 ${
+                          active
+                            ? "bg-white text-[#0D0F0E]"
+                            : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
+                        }`}
                       >
-                        <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Admin</span>
+                        <span className="font-numeric text-xs opacity-60">
+                          {link.index}
+                        </span>
+                        <span>{link.label}</span>
                       </Link>
+                    </motion.div>
+                  );
+                })}
+                <Link
+                  href="/calculator"
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-base font-medium transition-colors duration-150 ${
+                    isCalculatorActive
+                      ? "bg-white text-[#0D0F0E]"
+                      : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <Calculator className="h-4 w-4" aria-hidden="true" />
+                  <span>Tính TDEE &amp; Macro</span>
+                </Link>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-base font-medium text-[#9CA3AF] transition-colors duration-150 hover:bg-white/10 hover:text-white"
+                >
+                  <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                  <span>Trang Học viên (/dashboard)</span>
+                </Link>
+                <div className="flex min-h-[44px] items-center justify-between rounded-xl px-3 text-base font-medium text-[#9CA3AF]">
+                  <span className="flex items-center gap-2">
+                    <Box className="h-4 w-4" aria-hidden="true" />
+                    <span>Hiệu ứng 3D</span>
+                  </span>
+                  <PhysicsToggleSwitch
+                    checked={is3DEnabled}
+                    onToggle={toggle3D}
+                    mode="boolean"
+                    ariaLabel="Bật tắt hiệu ứng 3D"
+                  />
+                </div>
+                {is3DEnabled && theme === "dark" && (
+                  <button
+                    type="button"
+                    onClick={toggleModelMaterialMode}
+                    className="flex min-h-[44px] items-center justify-between rounded-xl px-3 text-base font-medium text-[#9CA3AF] hover:bg-white/10"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Palette className="h-4 w-4" aria-hidden="true" />
+                      <span>Chất liệu 3D</span>
+                    </span>
+                    <span className="text-xs font-semibold text-white">
+                      {modelMaterialMode === "stage-tan" ? "Stage Tan" : "Obsidian"}
+                    </span>
+                  </button>
+                )}
+                <div className="flex min-h-[44px] items-center justify-between rounded-xl px-3 text-base font-medium text-[#9CA3AF]">
+                  <span className="flex items-center gap-2">
+                    {theme === "dark" ? (
+                      <Moon className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Sun className="h-4 w-4" aria-hidden="true" />
                     )}
+                    <span>Giao diện ({theme === "dark" ? "Tối" : "Sáng"})</span>
+                  </span>
+                  <PhysicsToggleSwitch
+                    checked={theme === "light"}
+                    onToggle={toggleTheme}
+                    mode="theme"
+                    ariaLabel="Chuyển giao diện Sáng / Tối"
+                  />
+                </div>
+              </nav>
+
+              <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-4">
+                {user ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm text-white">
+                      <UserIcon className="h-4 w-4 text-[#9CA3AF]" aria-hidden="true" />
+                      <span className="font-semibold">{user.fullName}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {user.role === "ADMIN" && (
+                        <Link
+                          href="/admin"
+                          onClick={() => setMobileOpen(false)}
+                          className="flex min-h-[40px] items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-bold text-[#0D0F0E]"
+                        >
+                          <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Admin</span>
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          logout();
+                          setMobileOpen(false);
+                        }}
+                        className="flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-medium text-white"
+                      >
+                        <LogOut className="h-4 w-4" aria-hidden="true" />
+                        <span>Đăng xuất</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
                       onClick={() => {
-                        logout();
                         setMobileOpen(false);
+                        openAuthModal("login");
                       }}
-                      className="flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-medium text-white"
+                      className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border border-white/20 text-sm font-medium text-white"
                     >
-                      <LogOut className="h-4 w-4" aria-hidden="true" />
-                      <span>Đăng xuất</span>
+                      Đăng nhập
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        openAuthModal("register");
+                      }}
+                      className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-white text-sm font-semibold text-[#0D0F0E]"
+                    >
+                      Đăng ký
                     </button>
                   </div>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      openAuthModal("login");
-                    }}
-                    className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border border-white/20 text-sm font-medium text-white"
-                  >
-                    Đăng nhập
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      openAuthModal("register");
-                    }}
-                    className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-white text-sm font-semibold text-[#0D0F0E]"
-                  >
-                    Đăng ký
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
-      {/* LEFT VERTICAL GLASSMORPHIC SIDEBAR DOCK (Desktop md+ when scrollY > 80px) */}
+      {/* LEFT VERTICAL RUBBER DOCK + MORPH ISLAND COLLAPSE (Desktop lg+ >=1024px when scrollY > 80px) */}
       <AnimatePresence>
         {isScrolled && (
           <motion.aside
             key="left-vertical-dock"
-            aria-label="Thanh điều hướng nhanh bên trái"
-            initial={{ opacity: 0, x: -24, scale: 0.92 }}
+            layout
+            aria-label="Thanh điều hướng nhanh bên trái (Rubber Dock)"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, x: -28, scale: 0.9 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: -24, scale: 0.92 }}
-            transition={{ type: "spring", stiffness: 360, damping: 30 }}
-            className="fixed left-4 top-1/2 z-50 hidden -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-[#141615]/85 p-2 shadow-2xl backdrop-blur-xl md:flex"
+            exit={reduced ? { opacity: 0 } : { opacity: 0, x: -28, scale: 0.9 }}
+            transition={SPRING_MORPH}
+            onMouseMove={(e) => dockMouseY.set(e.clientY)}
+            onMouseLeave={() => {
+              dockMouseY.set(Infinity);
+              setDockTooltip(null);
+            }}
+            className="fixed left-4 top-1/2 z-50 hidden -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-[#141615]/90 p-2 shadow-2xl backdrop-blur-xl lg:flex"
+          >
+            {/* Unified Morph Tooltip beside dock */}
+            <div className="pointer-events-none absolute left-15 top-1/2 z-50 -translate-y-1/2">
+              <MorphTooltip text={!dockSettingsOpen ? dockTooltip : null} />
+            </div>
+
+            {/* Sidebar Collapse / Morph Island Button */}
+            <motion.button
+              type="button"
+              onClick={() => {
+                setDockCollapsed((c) => !c);
+                setDockSettingsOpen(false);
+              }}
+              onMouseEnter={() =>
+                setDockTooltip(dockCollapsed ? "Mở rộng Dock" : "Thu gọn Dock")
+              }
+              onMouseLeave={() => setDockTooltip(null)}
+              whileTap={reduced ? undefined : { scale: 0.9 }}
+              aria-label={dockCollapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng"}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-[#9CA3AF] transition-colors hover:bg-white/10 hover:text-white"
+            >
+              {dockCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+              )}
+            </motion.button>
+
+            <AnimatePresence initial={false}>
+              {!dockCollapsed && (
+                <motion.div
+                  key="dock-expanded-items"
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                  transition={SPRING_MORPH}
+                  className="flex flex-col items-center gap-1.5"
+                >
+                  {NAV_LINKS.map((link) => {
+                    const active = isNavActive(link);
+                    const Icon = link.icon;
+                    return (
+                      <RubberDockItem
+                        key={link.href}
+                        mouseAxis={dockMouseY}
+                        orientation="vertical"
+                        label={`${link.index} · ${link.label}`}
+                        active={active}
+                        onHoverChange={setDockTooltip}
+                      >
+                        <Link
+                          href={link.href}
+                          aria-label={link.label}
+                          onClick={(e) => {
+                            if (link.href === "/store") {
+                              e.preventDefault();
+                              triggerSupplementTransition("store", e.currentTarget);
+                            } else if (link.sectionId === "top") {
+                              handleHomeShowcaseTrigger(e);
+                            } else if (pathname === "/" && link.sectionId) {
+                              setActiveSection(link.sectionId);
+                            }
+                          }}
+                          className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white ${
+                            active
+                              ? "bg-white text-[#0D0F0E] shadow-sm"
+                              : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </RubberDockItem>
+                    );
+                  })}
+
+                  <RubberDockItem
+                    mouseAxis={dockMouseY}
+                    orientation="vertical"
+                    label="05 · TDEE & Macro"
+                    active={isCalculatorActive}
+                    onHoverChange={setDockTooltip}
+                  >
+                    <Link
+                      href="/calculator"
+                      aria-label="TDEE & Macro"
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white ${
+                        isCalculatorActive
+                          ? "bg-white text-[#0D0F0E] shadow-sm"
+                          : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
+                      }`}
+                    >
+                      <Calculator className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </RubberDockItem>
+
+                  <span className="my-0.5 h-px w-6 bg-white/15" aria-hidden="true" />
+
+                  {/* Dock Settings Popover Trigger */}
+                  <div ref={dockSettingsRef} className="relative">
+                    <RubberDockItem
+                      mouseAxis={dockMouseY}
+                      orientation="vertical"
+                      label="Tùy chỉnh 3D & Giao diện"
+                      onHoverChange={setDockTooltip}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setDockSettingsOpen((prev) => !prev)}
+                        aria-label="Tùy chỉnh hiển thị"
+                        aria-expanded={dockSettingsOpen}
+                        className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl transition-colors duration-150 ${
+                          dockSettingsOpen
+                            ? "bg-white/15 text-white"
+                            : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </RubberDockItem>
+
+                    <AnimatePresence>
+                      {dockSettingsOpen &&
+                        renderSettingsMenu(
+                          "absolute left-14 bottom-0 z-50 w-64 rounded-2xl border border-white/15 bg-[#141615]/95 p-2 shadow-2xl backdrop-blur-xl"
+                        )}
+                    </AnimatePresence>
+                  </div>
+
+                  {/* Dock Cart Button */}
+                  <RubberDockItem
+                    mouseAxis={dockMouseY}
+                    orientation="vertical"
+                    label={`Giỏ hàng (${totalQuantity})`}
+                    onHoverChange={setDockTooltip}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setCartOpen(true)}
+                      aria-label={`Mở giỏ hàng (${totalQuantity} sản phẩm)`}
+                      className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[#9CA3AF] transition-colors duration-150 hover:bg-white/10 hover:text-white"
+                    >
+                      <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                      {totalQuantity > 0 && (
+                        <span className="tabular-nums absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-[#0D0F0E]">
+                          {totalQuantity}
+                        </span>
+                      )}
+                    </button>
+                  </RubberDockItem>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+
+      {/* COMPACT BOTTOM DOCK BAR FOR NARROW / TABLET SCREENS (<1024px) — Never overlaps body copy */}
+      <AnimatePresence>
+        {isScrolled && (
+          <motion.nav
+            key="compact-bottom-dock"
+            aria-label="Thanh điều hướng gọn cạnh dưới"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.95 }}
+            transition={SPRING_SNAPPY}
+            className="fixed bottom-4 left-4 z-40 flex items-center gap-1 rounded-full border border-white/15 bg-[#141615]/92 p-1.5 shadow-2xl backdrop-blur-xl sm:left-1/2 sm:-translate-x-1/2 lg:hidden"
           >
             {NAV_LINKS.map((link) => {
               const active = isNavActive(link);
               const Icon = link.icon;
               return (
                 <Link
-                  key={link.href}
+                  key={`bottom-${link.href}`}
                   href={link.href}
-                  title={link.label}
                   aria-label={link.label}
                   onClick={(e) => {
                     if (link.href === "/store") {
@@ -573,85 +832,93 @@ export function Navbar() {
                       setActiveSection(link.sectionId);
                     }
                   }}
-                  className={`group relative flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-150 focus-visible:outline-2 focus-visible:outline-white ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
                     active
-                      ? "bg-white text-[#0D0F0E] shadow-sm"
+                      ? "bg-white text-[#0D0F0E]"
                       : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
-                  <span className="pointer-events-none absolute left-13 whitespace-nowrap rounded-lg border border-white/15 bg-[#141615]/95 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-lg backdrop-blur-md transition-opacity duration-150 group-hover:opacity-100">
-                    {link.label}
-                  </span>
                 </Link>
               );
             })}
 
             <Link
               href="/calculator"
-              title="TDEE & Macro"
               aria-label="TDEE & Macro"
-              className={`group relative flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-150 focus-visible:outline-2 focus-visible:outline-white ${
+              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
                 isCalculatorActive
-                  ? "bg-white text-[#0D0F0E] shadow-sm"
+                  ? "bg-white text-[#0D0F0E]"
                   : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
               }`}
             >
               <Calculator className="h-4 w-4" aria-hidden="true" />
-              <span className="pointer-events-none absolute left-13 whitespace-nowrap rounded-lg border border-white/15 bg-[#141615]/95 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-lg backdrop-blur-md transition-opacity duration-150 group-hover:opacity-100">
-                TDEE &amp; Macro
-              </span>
             </Link>
 
-            <span className="my-0.5 h-px w-6 bg-white/15" aria-hidden="true" />
+            <span className="mx-0.5 h-5 w-px bg-white/15" aria-hidden="true" />
 
-            {/* Dock Settings Popover Trigger */}
-            <div ref={dockSettingsRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setDockSettingsOpen((prev) => !prev)}
-                title="Tùy chỉnh hiển thị"
-                aria-label="Tùy chỉnh hiển thị"
-                aria-expanded={dockSettingsOpen}
-                className={`group relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl transition-colors duration-150 ${
-                  dockSettingsOpen
-                    ? "bg-white/15 text-white"
-                    : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                {!dockSettingsOpen && (
-                  <span className="pointer-events-none absolute left-13 whitespace-nowrap rounded-lg border border-white/15 bg-[#141615]/95 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-lg backdrop-blur-md transition-opacity duration-150 group-hover:opacity-100">
-                    Tùy chỉnh
-                  </span>
-                )}
-              </button>
-
-              {dockSettingsOpen &&
-                renderSettingsMenu(
-                  "absolute left-13 bottom-0 z-50 w-60 rounded-2xl border border-white/15 bg-[#141615]/95 p-2 shadow-2xl backdrop-blur-xl"
-                )}
-            </div>
-
-            {/* Dock Cart Button */}
             <button
               type="button"
-              onClick={() => setCartOpen(true)}
-              title={`Giỏ hàng (${totalQuantity})`}
-              aria-label={`Mở giỏ hàng (${totalQuantity} sản phẩm)`}
-              className="group relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-[#9CA3AF] transition-colors duration-150 hover:bg-white/10 hover:text-white"
+              onClick={() => setTabletMenuOpen(true)}
+              aria-label="Mở tùy chỉnh & giỏ hàng"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#D1D5DB] transition-colors hover:bg-white/10 hover:text-white"
             >
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-              {totalQuantity > 0 && (
-                <span className="tabular-nums absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-[#0D0F0E]">
-                  {totalQuantity}
-                </span>
-              )}
-              <span className="pointer-events-none absolute left-13 whitespace-nowrap rounded-lg border border-white/15 bg-[#141615]/95 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-lg backdrop-blur-md transition-opacity duration-150 group-hover:opacity-100">
-                Giỏ hàng ({totalQuantity})
-              </span>
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             </button>
-          </motion.aside>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+
+      {/* DIMMED BLURRED OVERLAY SHEET FOR <1024px DOCK MENU */}
+      <AnimatePresence>
+        {tabletMenuOpen && (
+          <motion.div
+            key="tablet-dock-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setTabletMenuOpen(false)}
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-4 backdrop-blur-md lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Tùy chỉnh hiển thị và điều hướng nhanh"
+          >
+            <motion.div
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
+              transition={SPRING_SNAPPY}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#141615] p-4 shadow-2xl"
+            >
+              <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
+                <span className="text-xs font-bold tracking-widest text-white uppercase">
+                  Tùy chỉnh nhanh
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setTabletMenuOpen(false)}
+                  aria-label="Đóng bảng tùy chỉnh"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-white"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+              {renderSettingsMenu("space-y-1")}
+              <button
+                type="button"
+                onClick={() => {
+                  setTabletMenuOpen(false);
+                  setCartOpen(true);
+                }}
+                className="mt-3 flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white text-sm font-semibold text-[#0D0F0E]"
+              >
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                <span>Mở giỏ hàng ({totalQuantity})</span>
+              </button>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
     </>

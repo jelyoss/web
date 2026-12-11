@@ -3,6 +3,7 @@ import { SubscriptionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ok, fail } from "@/lib/api-response";
 import { getSessionUser } from "@/lib/auth";
+import { notifyCoachOfCoachingRegistration } from "@/lib/notify-coach";
 
 export async function GET() {
   try {
@@ -98,7 +99,20 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return ok({ subscription }, 201);
+    // Send real-time email notification to Coach (non-blocking if RESEND_API_KEY is not yet configured)
+    const emailSent = await notifyCoachOfCoachingRegistration({
+      studentName: subscription.user.fullName,
+      studentEmail: subscription.user.email,
+      studentPhone: subscription.user.phone,
+      packageTitle: subscription.package.title,
+      packagePrice: subscription.package.price,
+      durationWeeks: subscription.package.durationWeeks,
+      startWeight: subscription.startWeight,
+      targetWeight: subscription.targetWeight,
+      clientNotes: subscription.clientNotes,
+    });
+
+    return ok({ subscription, emailSent }, 201);
   } catch (error) {
     console.error("POST /api/subscriptions error:", error);
     return fail("Không thể tạo đăng ký Coaching.", 500);

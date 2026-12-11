@@ -12,8 +12,15 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import { CustomSelect } from "@/components/ui/CustomSelect";
-import { formatVND } from "@/lib/format";
 import type { CoachingPackageDTO } from "@/types/domain";
+import {
+  JellySlider,
+  MagneticWrapper,
+  OdometerCounter,
+  ScrambleText,
+  SegmentedControl,
+  WordRoll,
+} from "@/components/motion";
 
 const ACTIVITY_OPTIONS = [
   { value: 1.2, label: "Ít vận động (Văn phòng, không tập)" },
@@ -99,14 +106,10 @@ export function MacroCalculatorClient({
   const recommendedPkg = useMemo(() => {
     if (packages.length === 0) return null;
     if (goal === "bulk") {
-      return (
-        packages.find((p) => p.slug.includes("bulk")) ?? packages[0]
-      );
+      return packages.find((p) => p.slug.includes("bulk")) ?? packages[0];
     }
     if (goal === "cut") {
-      return (
-        packages.find((p) => p.slug.includes("cutting")) ?? packages[0]
-      );
+      return packages.find((p) => p.slug.includes("cutting")) ?? packages[0];
     }
     return (
       packages.find((p) => p.isHighlighted) ??
@@ -136,112 +139,83 @@ export function MacroCalculatorClient({
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#141615] px-3.5 py-1 text-xs font-bold tracking-wider text-white uppercase">
             <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
-            Công Cụ Khoa Học Natural Bodybuilding
+            <ScrambleText
+              text="Công Cụ Khoa Học Natural Bodybuilding"
+              trigger="mount"
+            />
           </span>
           <h1 className="mt-3 font-display text-4xl font-extrabold text-white uppercase sm:text-5xl">
-            TÍNH <span className="text-white">TDEE &amp; MACRO</span> MỤC TIÊU
+            <WordRoll text="TÍNH TDEE & MACRO MỤC TIÊU" trigger="mount" />
           </h1>
         </div>
         <p className="max-w-md text-sm text-[#9CA3AF]">
           Áp dụng công thức Mifflin-St Jeor kết hợp tỷ lệ Đạm tối ưu bảo toàn
-          cơ bắp tự nhiên (2.0g–2.2g Protein/kg).
+          cơ bắp tự nhiên (2.0g–2.2g Protein/kg). Kéo thanh trượt dẻo để xem
+          chỉ số cập nhật tức thì.
         </p>
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
-        {/* Left: Input Form */}
+        {/* Left: Interactive Jelly Sliders + Number Steppers + Segmented Controls */}
         <section
           aria-label="Thông số cơ thể"
-          className="rounded-xl border border-white/10 bg-[#141615] p-6 lg:col-span-5"
+          className="rounded-2xl border border-white/10 bg-[#141615] p-6 lg:col-span-5"
         >
           <h2 className="font-display text-2xl font-bold text-white">
             NHẬP CHỈ SỐ CƠ THỂ
           </h2>
 
-          <div className="mt-5 space-y-4">
+          <div className="mt-5 space-y-5">
             <div>
-              <span className="mb-1.5 block text-xs font-semibold text-[#9CA3AF]">
+              <span className="mb-2 block text-xs font-semibold text-[#9CA3AF]">
                 Giới tính
               </span>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setGender("male")}
-                  className={`min-h-[44px] cursor-pointer rounded-xl border text-sm font-bold transition-colors ${
-                    gender === "male"
-                      ? "border-white/40 bg-white/10 text-white"
-                      : "border-white/10 bg-[#0D0F0E] text-[#9CA3AF]"
-                  }`}
-                >
-                  Nam
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGender("female")}
-                  className={`min-h-[44px] cursor-pointer rounded-xl border text-sm font-bold transition-colors ${
-                    gender === "female"
-                      ? "border-white/40 bg-white/10 text-white"
-                      : "border-white/10 bg-[#0D0F0E] text-[#9CA3AF]"
-                  }`}
-                >
-                  Nữ
-                </button>
-              </div>
+              <SegmentedControl<"male" | "female">
+                layoutId="calc-gender-pill"
+                value={gender}
+                onChange={setGender}
+                className="w-full justify-between [&>button]:flex-1"
+                options={[
+                  { value: "male", label: "Nam" },
+                  { value: "female", label: "Nữ" },
+                ]}
+              />
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label
-                  htmlFor="calc-age"
-                  className="mb-1.5 block text-xs font-semibold text-[#9CA3AF]"
-                >
-                  Tuổi
-                </label>
-                <input
-                  id="calc-age"
-                  type="number"
-                  min={14}
-                  max={85}
-                  value={age}
-                  onChange={(e) => setAge(Number(e.target.value))}
-                  className="tabular-nums min-h-[44px] w-full rounded-xl border border-white/10 bg-[#0D0F0E] px-3 text-sm font-semibold text-white focus:border-white/40 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="calc-height"
-                  className="mb-1.5 block text-xs font-semibold text-[#9CA3AF]"
-                >
-                  Cao (cm)
-                </label>
-                <input
-                  id="calc-height"
-                  type="number"
-                  min={130}
-                  max={220}
-                  value={height}
-                  onChange={(e) => setHeight(Number(e.target.value))}
-                  className="tabular-nums min-h-[44px] w-full rounded-xl border border-white/10 bg-[#0D0F0E] px-3 text-sm font-semibold text-white focus:border-white/40 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="calc-weight"
-                  className="mb-1.5 block text-xs font-semibold text-[#9CA3AF]"
-                >
-                  Nặng (kg)
-                </label>
-                <input
-                  id="calc-weight"
-                  type="number"
-                  step="0.5"
-                  min={35}
-                  max={200}
-                  value={weight}
-                  onChange={(e) => setWeight(Number(e.target.value))}
-                  className="tabular-nums min-h-[44px] w-full rounded-xl border border-white/10 bg-[#0D0F0E] px-3 text-sm font-semibold text-white focus:border-white/40 focus:outline-none"
-                />
-              </div>
+            {/* Tactile Jelly Sliders paired with Number Steppers */}
+            <div className="space-y-5 rounded-xl border border-white/10 bg-[#0D0F0E]/65 p-4">
+              <JellySlider
+                id="calc-age"
+                label="Độ tuổi"
+                value={age}
+                min={14}
+                max={80}
+                step={1}
+                unit=" tuổi"
+                onChange={setAge}
+              />
+
+              <JellySlider
+                id="calc-height"
+                label="Chiều cao"
+                value={height}
+                min={130}
+                max={220}
+                step={1}
+                unit=" cm"
+                onChange={setHeight}
+              />
+
+              <JellySlider
+                id="calc-weight"
+                label="Cân nặng"
+                value={weight}
+                min={35}
+                max={180}
+                step={0.5}
+                unit=" kg"
+                onChange={setWeight}
+              />
             </div>
 
             <div>
@@ -264,60 +238,46 @@ export function MacroCalculatorClient({
             </div>
 
             <div>
-              <span className="mb-1.5 block text-xs font-semibold text-[#9CA3AF]">
+              <span className="mb-2 block text-xs font-semibold text-[#9CA3AF]">
                 Mục tiêu hình thể
               </span>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setGoal("cut")}
-                  className={`min-h-[44px] cursor-pointer rounded-xl border px-2 text-xs font-bold transition-colors ${
-                    goal === "cut"
-                      ? "border-white/40 bg-white text-[#0D0F0E] "
-                      : "border-white/10 bg-[#0D0F0E] text-[#9CA3AF]"
-                  }`}
-                >
-                  Giảm mỡ
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGoal("maintain")}
-                  className={`min-h-[44px] cursor-pointer rounded-xl border px-2 text-xs font-bold transition-colors ${
-                    goal === "maintain"
-                      ? "border-white/40 bg-white text-[#0D0F0E] "
-                      : "border-white/10 bg-[#0D0F0E] text-[#9CA3AF]"
-                  }`}
-                >
-                  Giữ cân
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGoal("bulk")}
-                  className={`min-h-[44px] cursor-pointer rounded-xl border px-2 text-xs font-bold transition-colors ${
-                    goal === "bulk"
-                      ? "border-white/40 bg-white text-[#0D0F0E] "
-                      : "border-white/10 bg-[#0D0F0E] text-[#9CA3AF]"
-                  }`}
-                >
-                  Tăng cơ
-                </button>
-              </div>
+              <SegmentedControl<"cut" | "maintain" | "bulk">
+                layoutId="calc-goal-pill"
+                value={goal}
+                onChange={setGoal}
+                className="w-full justify-between [&>button]:flex-1"
+                options={[
+                  { value: "cut", label: "Giảm mỡ" },
+                  { value: "maintain", label: "Giữ cân" },
+                  { value: "bulk", label: "Tăng cơ" },
+                ]}
+              />
             </div>
           </div>
         </section>
 
-        {/* Right: Visual Macro Chart + Recommended Package */}
+        {/* Right: Visual Macro Chart + Odometer Readouts + Recommended Package */}
         <section
           aria-label="Kết quả phân tích dinh dưỡng"
           className="space-y-6 lg:col-span-7"
         >
-          <div className="rounded-xl border border-white/10 bg-[#141615] p-6">
+          <div className="rounded-2xl border border-white/10 bg-[#141615] p-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
               <div>
                 <p className="text-xs font-semibold text-[#9CA3AF]">
-                  BMR: <span className="tabular-nums">{result.bmr}</span> kcal ·
-                  TDEE duy trì:{" "}
-                  <span className="tabular-nums">{result.tdee}</span> kcal
+                  BMR:{" "}
+                  <OdometerCounter
+                    value={result.bmr}
+                    trigger="mount"
+                    className="text-white"
+                  />{" "}
+                  kcal · TDEE duy trì:{" "}
+                  <OdometerCounter
+                    value={result.tdee}
+                    trigger="mount"
+                    className="text-white"
+                  />{" "}
+                  kcal
                 </p>
                 <h2 className="mt-1 flex items-center gap-2 font-display text-2xl font-bold text-white">
                   <Flame
@@ -331,8 +291,12 @@ export function MacroCalculatorClient({
                 <p className="text-[11px] font-bold text-[#9CA3AF] uppercase">
                   Calo mục tiêu
                 </p>
-                <p className="tabular-nums font-display text-3xl font-extrabold text-white">
-                  {result.targetCalories} kcal
+                <p className="font-display text-3xl font-extrabold text-white">
+                  <OdometerCounter
+                    value={result.targetCalories}
+                    suffix=" kcal"
+                    trigger="mount"
+                  />
                 </p>
               </div>
             </div>
@@ -355,7 +319,6 @@ export function MacroCalculatorClient({
                       stroke="#222836"
                       strokeWidth="22"
                     />
-                    {/* Protein Arc */}
                     <circle
                       cx="100"
                       cy="100"
@@ -367,7 +330,6 @@ export function MacroCalculatorClient({
                       strokeDashoffset={0}
                       className="transition-all duration-300"
                     />
-                    {/* Carb Arc */}
                     <circle
                       cx="100"
                       cy="100"
@@ -379,7 +341,6 @@ export function MacroCalculatorClient({
                       strokeDashoffset={-proteinLen}
                       className="transition-all duration-300"
                     />
-                    {/* Fat Arc */}
                     <circle
                       cx="100"
                       cy="100"
@@ -396,8 +357,11 @@ export function MacroCalculatorClient({
                     <span className="text-[11px] font-bold text-[#9CA3AF] uppercase">
                       Mỗi ngày
                     </span>
-                    <span className="tabular-nums font-display text-3xl font-extrabold text-white">
-                      {result.targetCalories}
+                    <span className="font-display text-3xl font-extrabold text-white">
+                      <OdometerCounter
+                        value={result.targetCalories}
+                        trigger="mount"
+                      />
                     </span>
                     <span className="text-xs font-semibold text-white">
                       KCAL
@@ -413,8 +377,12 @@ export function MacroCalculatorClient({
                     <span className="font-bold text-[#D1D5DB]">
                       Protein (Đạm)
                     </span>
-                    <span className="tabular-nums font-bold text-white">
-                      {result.proteinGrams}g{" "}
+                    <span className="font-bold text-white">
+                      <OdometerCounter
+                        value={result.proteinGrams}
+                        suffix="g"
+                        trigger="mount"
+                      />{" "}
                       <span className="text-xs font-normal text-[#9CA3AF]">
                         ({result.proteinKcal} kcal · {result.proteinPct}%)
                       </span>
@@ -422,7 +390,7 @@ export function MacroCalculatorClient({
                   </div>
                   <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-[#0D0F0E]">
                     <div
-                      className="h-full rounded-full bg-white/20 transition-all duration-300"
+                      className="h-full rounded-full bg-emerald-400/80 transition-all duration-300"
                       style={{ width: `${result.proteinPct}%` }}
                     />
                   </div>
@@ -433,8 +401,12 @@ export function MacroCalculatorClient({
                     <span className="font-bold text-white">
                       Carbohydrate (Tinh bột)
                     </span>
-                    <span className="tabular-nums font-bold text-white">
-                      {result.carbGrams}g{" "}
+                    <span className="font-bold text-white">
+                      <OdometerCounter
+                        value={result.carbGrams}
+                        suffix="g"
+                        trigger="mount"
+                      />{" "}
                       <span className="text-xs font-normal text-[#9CA3AF]">
                         ({result.carbKcal} kcal · {result.carbPct}%)
                       </span>
@@ -442,7 +414,7 @@ export function MacroCalculatorClient({
                   </div>
                   <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-[#0D0F0E]">
                     <div
-                      className="h-full rounded-full bg-white text-[#0D0F0E] transition-all duration-300"
+                      className="h-full rounded-full bg-amber-300 transition-all duration-300"
                       style={{ width: `${result.carbPct}%` }}
                     />
                   </div>
@@ -453,8 +425,12 @@ export function MacroCalculatorClient({
                     <span className="font-bold text-[#D1D5DB]">
                       Fat (Chất béo tốt)
                     </span>
-                    <span className="tabular-nums font-bold text-white">
-                      {result.fatGrams}g{" "}
+                    <span className="font-bold text-white">
+                      <OdometerCounter
+                        value={result.fatGrams}
+                        suffix="g"
+                        trigger="mount"
+                      />{" "}
                       <span className="text-xs font-normal text-[#9CA3AF]">
                         ({result.fatKcal} kcal · {result.fatPct}%)
                       </span>
@@ -462,7 +438,7 @@ export function MacroCalculatorClient({
                   </div>
                   <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-[#0D0F0E]">
                     <div
-                      className="h-full rounded-full bg-white/20 transition-all duration-300"
+                      className="h-full rounded-full bg-orange-400/85 transition-all duration-300"
                       style={{ width: `${result.fatPct}%` }}
                     />
                   </div>
@@ -473,10 +449,10 @@ export function MacroCalculatorClient({
 
           {/* Coaching Package Recommendation */}
           {recommendedPkg && (
-            <div className="rounded-xl border border-white/25 bg-gradient-to-br from-[#1A1F2B] to-[#131720] p-6">
+            <div className="rounded-2xl border border-white/25 bg-[#141615] p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#0D0F0E] px-3 py-1 text-xs font-bold ">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#0D0F0E]">
                     <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
                     GỢI Ý GÓI COACHING PHÙ HỢP NHẤT
                   </span>
@@ -488,8 +464,13 @@ export function MacroCalculatorClient({
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="tabular-nums font-display text-3xl font-extrabold text-white">
-                    {formatVND(recommendedPkg.price)}
+                  <p className="font-display text-3xl font-extrabold text-white">
+                    <OdometerCounter
+                      value={recommendedPkg.price}
+                      format="vnd"
+                      suffix="₫"
+                      trigger="mount"
+                    />
                   </p>
                   <p className="text-xs text-[#9CA3AF]">
                     Lộ trình {recommendedPkg.durationWeeks} tuần
@@ -512,14 +493,18 @@ export function MacroCalculatorClient({
                 ))}
               </ul>
 
-              <button
-                type="button"
-                onClick={() => openCoachingModal(recommendedPkg)}
-                className="mt-5 flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-white text-[#0D0F0E] px-5 text-sm font-bold transition-colors hover:bg-[#E5E7EB]"
-              >
-                <span>Đăng ký gói này theo chỉ số {result.targetCalories} kcal</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              <MagneticWrapper strength={0.2} className="mt-5 w-full">
+                <button
+                  type="button"
+                  onClick={() => openCoachingModal(recommendedPkg)}
+                  className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#0D0F0E] transition-colors hover:bg-[#E5E7EB]"
+                >
+                  <span>
+                    Đăng ký gói này theo chỉ số {result.targetCalories} kcal
+                  </span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </MagneticWrapper>
             </div>
           )}
         </section>

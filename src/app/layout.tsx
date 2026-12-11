@@ -11,6 +11,8 @@ import { SupplementTransitionScene } from "@/components/SupplementTransitionScen
 import { TransitionMainWrapper } from "@/components/TransitionMainWrapper";
 import { ThemeAutoNoticeModal } from "@/components/ThemeAutoNoticeModal";
 import { ChatbotDrawer } from "@/components/ChatbotDrawer";
+import { StoreAssistantWidget } from "@/components/StoreAssistantWidget";
+import { GooQuickMenu } from "@/components/motion";
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
@@ -25,9 +27,31 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "JELYOS COACHING | Natural Bodybuilding & Supplement Store",
+  title: {
+    default: "JELYOS COACHING | Natural Bodybuilding, AI Body Scan & Supplements",
+    template: "%s | JELYOS COACHING",
+  },
   description:
-    "Huấn luyện thể hình cá nhân hóa chuẩn Natural Bodybuilding cùng Coach Nguyễn Trung Hậu (Top 1 Junior & Top 2 Open Bantamweight Global Classic) & Cửa hàng Supplements chính hãng.",
+    "Huấn luyện thể hình tự nhiên 1-1 cùng Coach Nguyễn Trung Hậu (Top 1 Junior & Top 2 Open Bantamweight Global Classic / NPC Natural), tích hợp AI Phân tích Body qua ảnh, công cụ tính TDEE/Macro & Cửa hàng Supplements chính hãng.",
+  keywords: [
+    "Jelyos Coaching",
+    "Nguyễn Trung Hậu",
+    "Natural Bodybuilding",
+    "Coaching 1-1",
+    "AI phân tích body",
+    "TDEE Macro",
+    "Whey Isolate",
+    "Creatine",
+    "Supplements chính hãng",
+  ],
+  openGraph: {
+    title: "JELYOS COACHING | The Natural Renaissance",
+    description:
+      "Coaching 1-1 Natural Bodybuilding chuẩn khoa học cùng Coach Nguyễn Trung Hậu, AI Phân tích hình thể qua ảnh và Supplements chính hãng.",
+    locale: "vi_VN",
+    type: "website",
+    siteName: "JELYOS COACHING",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -46,6 +70,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <TdeeModal />
           <SupplementTransitionScene />
           <ChatbotDrawer />
+          <StoreAssistantWidget />
+          <GooQuickMenu />
           <ThemeAutoNoticeModal />
         </AppProvider>
       </body>

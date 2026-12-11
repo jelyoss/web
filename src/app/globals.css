@@ -103,23 +103,33 @@ html[data-theme="light"] .bg-\[\#0D0F0E\]\/70 {
 }
 
 html[data-theme="light"] .bg-\[\#0D0F0E\]\/65,
+html[data-theme="light"] .bg-\[\#0D0F0E\]\/60,
 html[data-theme="light"] .bg-\[\#0D0F0E\]\/55 {
-  background-color: rgba(248, 250, 252, 0.58) !important;
+  background-color: rgba(248, 250, 252, 0.72) !important;
 }
 
 html[data-theme="light"] .bg-\[\#141615\],
 html[data-theme="light"] .bg-\[\#141615\]\/95,
+html[data-theme="light"] .bg-\[\#141615\]\/92,
 html[data-theme="light"] .bg-\[\#141615\]\/90,
+html[data-theme="light"] .bg-\[\#141615\]\/88,
 html[data-theme="light"] .bg-\[\#141615\]\/85,
+html[data-theme="light"] .bg-\[\#141615\]\/82,
 html[data-theme="light"] .bg-\[\#141615\]\/80,
+html[data-theme="light"] .bg-\[\#141615\]\/78,
 html[data-theme="light"] .bg-\[\#141615\]\/75,
 html[data-theme="light"] .bg-\[\#141615\]\/70 {
-  background-color: rgba(255, 255, 255, 0.88) !important;
+  background-color: rgba(255, 255, 255, 0.9) !important;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
 }
 
-html[data-theme="light"] .bg-\[\#1C1F1E\] {
+html[data-theme="light"] .bg-\[\#1C1F1E\],
+html[data-theme="light"] .bg-\[\#1C1F1E\]\/95 {
   background-color: #F1F5F9 !important;
+}
+
+html[data-theme="light"] [data-assistant-surface="true"] {
+  background-color: #FFFFFF !important;
 }
 
 /* Subtle glass pills & badges */
@@ -178,6 +188,8 @@ html[data-theme="light"] .hover\:text-white:hover {
 /* Preserve white text inside dark-background buttons and photo gradient overlays */
 html[data-theme="light"] .bg-white.text-white,
 html[data-theme="light"] .bg-white .text-white,
+html[data-theme="light"] [data-active-pill-text="true"],
+html[data-theme="light"] [data-active-pill-text="true"] *,
 html[data-theme="light"] [data-keep-white="true"] .text-white,
 html[data-theme="light"] [data-keep-white="true"] .text-\[\#D1D5DB\],
 html[data-theme="light"] [data-keep-white="true"] span {
@@ -193,4 +205,210 @@ html[data-theme="light"] .hover\:bg-white:hover {
 }
 html[data-theme="light"] .hover\:bg-white:hover svg {
   color: #FFFFFF !important;
+}
+
+/* =========================================================
+   SPOTLIGHT LIGHT-MASK, DOT-MATRIX & GLINT UTILITIES (60FPS GPU)
+   ========================================================= */
+.jelyos-dot-matrix {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.jelyos-dot-matrix-bright {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.72) 1.15px, transparent 1.15px);
+  background-size: 24px 24px;
+}
+
+.jelyos-spotlight-mask-layer {
+  opacity: var(--spot-alpha, 0.45);
+  -webkit-mask-image: radial-gradient(
+    340px circle at var(--spot-x, 50%) var(--spot-y, 35%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.55) 42%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  mask-image: radial-gradient(
+    340px circle at var(--spot-x, 50%) var(--spot-y, 35%),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.55) 42%,
+    rgba(0, 0, 0, 0) 76%
+  );
+}
+
+.jelyos-spotlight-halo {
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 35%),
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.03) 36%,
+    transparent 74%
+  );
+}
+
+.jelyos-spotlight-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 45%,
+    rgba(13, 15, 14, 0.72) 100%
+  );
+}
+
+.jelyos-spotlight-border {
+  padding: 1px;
+  opacity: var(--card-spot-opacity, 0);
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(
+    220px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(255, 255, 255, 0.72),
+    rgba(229, 231, 235, 0.24) 42%,
+    transparent 72%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.jelyos-card-spotlight-fill {
+  opacity: var(--card-spot-opacity, 0);
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(
+    260px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(255, 255, 255, 0.085),
+    transparent 70%
+  );
+}
+
+.jelyos-dot-matrix-card {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.24) 1px, transparent 1px);
+  background-size: 16px 16px;
+  -webkit-mask-image: radial-gradient(
+    190px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(0, 0, 0, 0.85) 0%,
+    transparent 74%
+  );
+  mask-image: radial-gradient(
+    190px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(0, 0, 0, 0.85) 0%,
+    transparent 74%
+  );
+}
+
+.jelyos-glint-sweep::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -35%;
+  width: 38%;
+  transform: translateX(-160%) skewX(-22deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 50%,
+    transparent 100%
+  );
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.group:hover > .jelyos-glint-sweep::after {
+  transform: translateX(460%) skewX(-22deg);
+}
+
+/* Light Mode Spotlight & Dot-Matrix harmonization */
+html[data-theme="light"] .jelyos-dot-matrix {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.16) 1px, transparent 1px);
+}
+
+html[data-theme="light"] .jelyos-dot-matrix-bright {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.5) 1.15px, transparent 1.15px);
+}
+
+html[data-theme="light"] .jelyos-spotlight-halo {
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 35%),
+    rgba(15, 23, 42, 0.055) 0%,
+    rgba(148, 163, 184, 0.08) 38%,
+    transparent 74%
+  );
+}
+
+html[data-theme="light"] .jelyos-spotlight-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 52%,
+    rgba(248, 250, 252, 0.72) 100%
+  );
+}
+
+html[data-theme="light"] .jelyos-spotlight-border {
+  background: radial-gradient(
+    220px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(15, 23, 42, 0.52),
+    rgba(100, 116, 139, 0.22) 45%,
+    transparent 72%
+  );
+}
+
+html[data-theme="light"] .jelyos-card-spotlight-fill {
+  background: radial-gradient(
+    260px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(15, 23, 42, 0.05),
+    transparent 70%
+  );
+}
+
+html[data-theme="light"] .jelyos-dot-matrix-card {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.2) 1px, transparent 1px);
+}
+
+html[data-theme="light"] .jelyos-glint-sweep::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(15, 23, 42, 0.08) 50%,
+    transparent 100%
+  );
+}
+
+/* =========================================================
+   CIRCULAR VIEW TRANSITION (DARK <-> LIGHT MODE)
+   ========================================================= */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Disable default CSS color/theme transitions on all elements during
+   View Transition so Old & New theme layers never bleed into each other */
+html.theme-view-transitioning,
+html.theme-view-transitioning *,
+html.theme-view-transitioning *::before,
+html.theme-view-transitioning *::after {
+  transition: none !important;
+}
+
+/* Smooth fallback for browsers without document.startViewTransition */
+html.theme-fallback-transition,
+html.theme-fallback-transition body,
+html.theme-fallback-transition header,
+html.theme-fallback-transition main,
+html.theme-fallback-transition section,
+html.theme-fallback-transition footer,
+html.theme-fallback-transition [class*="bg-"],
+html.theme-fallback-transition [class*="text-"],
+html.theme-fallback-transition [class*="border-"] {
+  transition:
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
