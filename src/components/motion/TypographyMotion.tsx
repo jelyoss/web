@@ -443,6 +443,7 @@ interface RollLinkProps {
   href: string;
   label: string;
   index?: string;
+  indexClassName?: string;
   active?: boolean;
   external?: boolean;
   icon?: React.ReactNode;
@@ -454,6 +455,7 @@ export function RollLink({
   href,
   label,
   index,
+  indexClassName = "",
   active = false,
   external = false,
   icon,
@@ -469,7 +471,7 @@ export function RollLink({
         <span
           className={`font-numeric text-[10px] font-semibold tracking-wider transition-opacity duration-200 ${
             active ? "opacity-75" : "opacity-55 group-hover:opacity-100"
-          }`}
+          } ${indexClassName}`}
         >
           {index}
         </span>

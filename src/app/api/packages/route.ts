@@ -2,16 +2,32 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ok, fail } from "@/lib/api-response";
 import { getSessionUser } from "@/lib/auth";
+import { normalizeCoachingPackages } from "@/lib/fallback-catalog";
 
 export async function GET() {
   try {
-    const packages = await prisma.coachingPackage.findMany({
+    const rawPackages = await prisma.coachingPackage.findMany({
       orderBy: { sortOrder: "asc" },
     });
+    const packages = normalizeCoachingPackages(
+      rawPackages.map((p) => ({
+        id: p.id,
+        title: p.title,
+        slug: p.slug,
+        subtitle: p.subtitle,
+        description: p.description,
+        price: p.price,
+        durationWeeks: p.durationWeeks,
+        badge: p.badge,
+        features: Array.isArray(p.features) ? p.features.map((f) => String(f)) : [],
+        isHighlighted: p.isHighlighted,
+        sortOrder: p.sortOrder,
+      }))
+    );
     return ok({ packages });
   } catch (error) {
     console.error("GET /api/packages error:", error);
-    return fail("Không thể tải danh sách gói Coaching.", 500);
+    return ok({ packages: normalizeCoachingPackages([]) });
   }
 }
 

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "@/components/providers/AppProvider";
+import { normalizeCoachingPackages } from "@/lib/fallback-catalog";
 import type { CoachingPackageDTO } from "@/types/domain";
 import {
   DotMatrixSpotlightBackdrop,
@@ -101,9 +102,15 @@ export function CoachingSection({
   const [planFilter, setPlanFilter] = useState<PlanTrackFilter>("all");
   const [expandedPkg, setExpandedPkg] = useState<CoachingPackageDTO | null>(null);
 
+  // Guarantee all 4 distinct packages with zero duplicates even if DB returned an older 3-row seed
+  const normalizedPackages = useMemo(
+    () => normalizeCoachingPackages(packages),
+    [packages]
+  );
+
   useEffect(() => {
-    setCoachingPackages(packages);
-  }, [packages, setCoachingPackages]);
+    setCoachingPackages(normalizedPackages);
+  }, [normalizedPackages, setCoachingPackages]);
 
   // Lock background scroll & close expanded morph card on Escape
   useEffect(() => {
@@ -124,66 +131,52 @@ export function CoachingSection({
     };
   }, [expandedPkg]);
 
-  const { showcasePackages, onlineTierPackages } = useMemo(() => {
-    const online = packages.filter((p) => isOnlinePlan(p));
-    const oneOnOne = packages.filter((p) => !isOnlinePlan(p));
+  const visiblePackages = useMemo(() => {
+    const online = normalizedPackages.filter((p) => isOnlinePlan(p));
+    const oneOnOne = normalizedPackages.filter((p) => !isOnlinePlan(p));
 
     if (planFilter === "online") {
-      return {
-        showcasePackages: [] as CoachingPackageDTO[],
-        onlineTierPackages: online.length > 0 ? online : packages.slice(0, 1),
-      };
+      return online.length > 0 ? online : normalizedPackages.slice(0, 1);
     }
     if (planFilter === "one-on-one") {
-      return {
-        showcasePackages: orderWithBestOptionCentered(
-          oneOnOne.length > 0 ? oneOnOne : packages
-        ),
-        onlineTierPackages: [] as CoachingPackageDTO[],
-      };
+      return orderWithBestOptionCentered(
+        oneOnOne.length > 0 ? oneOnOne : normalizedPackages
+      );
     }
-
-    // "all": Put the 3 Coaching 1-1 plans in the symmetrical 3-column showcase with Best Option centered,
-    // and display Coaching Online 990k as a clean horizontal entry-tier banner directly below.
-    if (oneOnOne.length >= 2 && online.length >= 1) {
-      return {
-        showcasePackages: orderWithBestOptionCentered(oneOnOne),
-        onlineTierPackages: online,
-      };
-    }
-    return {
-      showcasePackages: orderWithBestOptionCentered(packages),
-      onlineTierPackages: [] as CoachingPackageDTO[],
-    };
-  }, [packages, planFilter]);
+    // "all": Render all 4 distinct Coaching packages together in a balanced 4-card grid (2x2 on md/lg, 4 cols on xl)
+    return normalizedPackages;
+  }, [normalizedPackages, planFilter]);
 
   const statSummary = useMemo(() => {
-    const pkgOnline = packages.find((p) => isOnlinePlan(p));
+    const pkgOnline = normalizedPackages.find((p) => isOnlinePlan(p));
     const pkg12 =
-      packages.find((p) => !isOnlinePlan(p) && p.durationWeeks === 12) ??
-      packages[0];
+      normalizedPackages.find(
+        (p) => !isOnlinePlan(p) && p.isHighlighted && p.durationWeeks === 12
+      ) ??
+      normalizedPackages.find((p) => !isOnlinePlan(p) && p.durationWeeks === 12) ??
+      normalizedPackages[0];
     const pkg16 =
-      packages.find((p) => p.durationWeeks >= 16) ??
-      packages[packages.length - 1] ??
+      normalizedPackages.find((p) => p.durationWeeks >= 16) ??
+      normalizedPackages[normalizedPackages.length - 1] ??
       pkg12;
 
     const onlinePrice = pkgOnline?.price ?? 990000;
-    const base12Price = pkg12?.price ?? 1990000;
+    const base12Price = pkg12?.price ?? 2290000;
     const base16Price = pkg16?.price ?? 3990000;
 
     if (statTab === "online") {
       return {
-        label: "Coaching Online — Plan Tập Luyện 12 Tuần (Tự tập chủ động)",
+        label: "Coaching Online · Plan Tự Tập 12 Tuần (Tự tập chủ động)",
         weeks: 12,
         totalPrice: onlinePrice,
         weeklyCost: Math.round(onlinePrice / 12),
-        checkIns: 4,
+        checkIns: 6,
         macroUpdates: 3,
       };
     }
     if (statTab === "12w") {
       return {
-        label: "Coaching 1-1 · 12 Tuần (Lean Bulk / Cutting)",
+        label: "Coaching 1-1 · 12 Tuần (Siết mỡ Cutting / Tăng cơ Lean Bulk)",
         weeks: 12,
         totalPrice: base12Price,
         weeklyCost: Math.round(base12Price / 12),
@@ -199,7 +192,7 @@ export function CoachingSection({
       checkIns: 16,
       macroUpdates: 10,
     };
-  }, [packages, statTab]);
+  }, [normalizedPackages, statTab]);
 
   return (
     <section
@@ -357,29 +350,32 @@ export function CoachingSection({
           </div>
         </div>
 
-        {/* Main Symmetrical 3-Column Showcase — Best Option Centered & Elevated (scale-105) */}
-        {showcasePackages.length > 0 && (
+        {/* Unified Responsive 4-Package Grid (1 col mobile, 2x2 md/lg, 4 balanced cols xl) */}
+        {visiblePackages.length > 0 && (
           <div
-            className={`mt-10 grid items-stretch gap-7 pt-2 pb-4 lg:gap-8 ${
-              showcasePackages.length === 1
+            className={`mt-10 grid items-stretch gap-6 pt-3 pb-4 lg:gap-7 ${
+              visiblePackages.length === 1
                 ? "mx-auto max-w-lg grid-cols-1"
-                : showcasePackages.length === 2
+                : visiblePackages.length === 2
                 ? "mx-auto max-w-4xl md:grid-cols-2"
-                : "grid-cols-1 lg:grid-cols-3"
+                : visiblePackages.length === 3
+                ? "grid-cols-1 lg:grid-cols-3"
+                : "grid-cols-1 md:grid-cols-2 xl:grid-cols-4"
             }`}
           >
-            {showcasePackages.map((pkg, idx) => {
+            {visiblePackages.map((pkg, idx) => {
               const isBestOption =
                 pkg.isHighlighted ||
-                (showcasePackages.every((p) => !p.isHighlighted) &&
-                  idx === Math.floor(showcasePackages.length / 2));
+                (visiblePackages.length >= 3 &&
+                  visiblePackages.every((p) => !p.isHighlighted) &&
+                  idx === Math.floor(visiblePackages.length / 2));
 
               return (
                 <div
                   key={pkg.id}
                   className={`relative flex flex-col transition-transform duration-300 ${
                     isBestOption
-                      ? "z-10 my-2 scale-[1.02] lg:my-0 lg:scale-105"
+                      ? "z-10 my-2 scale-[1.02] xl:my-0 xl:scale-[1.04]"
                       : "z-0"
                   }`}
                 >
@@ -388,7 +384,7 @@ export function CoachingSection({
                     <div className="pointer-events-none absolute -top-3.5 left-1/2 z-30 -translate-x-1/2">
                       <span
                         data-best-option-badge="true"
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300/60 bg-emerald-400 px-3.5 py-1 text-[10px] font-extrabold tracking-widest text-[#052e16] uppercase shadow-[0_8px_24px_rgba(16,185,129,0.4)]"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-300/60 bg-emerald-400 px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#052e16] uppercase shadow-[0_8px_24px_rgba(16,185,129,0.4)]"
                       >
                         <Crown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Best Option · Đề xuất tốt nhất</span>
@@ -399,11 +395,16 @@ export function CoachingSection({
                   <motion.article
                     layoutId={reduced ? undefined : `coaching-card-${pkg.id}`}
                     data-best-option-card={isBestOption ? "true" : undefined}
-                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
                     whileHover={reduced ? undefined : { y: -5 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ ...SPRING_MORPH, delay: idx * 0.06 }}
+                    viewport={{ once: true, amount: 0.16 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 260,
+                      damping: 24,
+                      delay: idx * 0.06,
+                    }}
                     onClick={() => setExpandedPkg(pkg)}
                     role="button"
                     tabIndex={0}
@@ -438,11 +439,10 @@ export function CoachingSection({
                     aria-label={`Xem chi tiết giáo án ${pkg.title}`}
                     className={`group relative flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border backdrop-blur-md transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-white ${
                       isBestOption
-                        ? "border-emerald-400/60 bg-[#141615]/95 p-6 pt-8 ring-1 ring-emerald-400/30 sm:p-7 sm:pt-8"
-                        : "border-white/10 bg-[#141615]/80 p-6 hover:border-white/30"
+                        ? "border-emerald-400/60 bg-[#141615]/95 p-5 pt-8 ring-1 ring-emerald-400/30 sm:p-6 sm:pt-8"
+                        : "border-white/10 bg-[#141615]/82 p-5 hover:border-white/30 sm:p-6"
                     }`}
                   >
-                    {/* Subtle emerald-platinum top illumination for Best Option */}
                     {isBestOption && (
                       <>
                         <span
@@ -470,13 +470,12 @@ export function CoachingSection({
                     )}
 
                     <div className="relative z-10 flex flex-col">
-                      {/* Header zone so prices align cleanly across the 3-column grid */}
-                      <div className="flex flex-col lg:min-h-[192px]">
-                        {/* Top Badge & Duration */}
+                      {/* Aligned Header Zone across 2x2 / 4-col grid */}
+                      <div className="flex flex-col xl:min-h-[196px]">
                         <div className="flex items-center justify-between gap-2">
                           {pkg.badge && (
                             <span
-                              className={`inline-flex max-w-[74%] items-center gap-1 truncate rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase ${
+                              className={`inline-flex max-w-[70%] items-center gap-1 truncate rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase ${
                                 isBestOption
                                   ? "border border-emerald-400/40 bg-emerald-400/15 text-emerald-300"
                                   : "border border-white/15 bg-white/5 text-[#D1D5DB]"
@@ -500,18 +499,17 @@ export function CoachingSection({
                           </span>
                         </div>
 
-                        {/* Title & Subtitle */}
-                        <h3 className="mt-4 text-lg font-bold leading-snug tracking-tight text-white xl:text-[20px]">
+                        <h3 className="mt-4 text-lg font-bold leading-snug tracking-tight text-white">
                           {pkg.title}
                         </h3>
-                        <p className="mt-2 text-xs leading-relaxed text-[#9CA3AF] sm:text-sm">
+                        <p className="mt-2 text-xs leading-relaxed text-[#9CA3AF]">
                           {pkg.subtitle}
                         </p>
                       </div>
 
                       {/* Aligned Price Row with Odometer */}
-                      <div className="mt-4 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 border-y border-white/10 py-4">
-                        <span className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-white xl:text-[28px]">
+                      <div className="mt-4 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 border-y border-white/10 py-3.5">
+                        <span className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-white xl:text-[22px] 2xl:text-2xl">
                           <OdometerCounter
                             value={pkg.price}
                             format="vnd"
@@ -523,21 +521,21 @@ export function CoachingSection({
                         </span>
                       </div>
 
-                      {/* Features List */}
-                      <ul className="mt-5 space-y-3">
+                      {/* Distinct Features List */}
+                      <ul className="mt-5 space-y-2.5">
                         {pkg.features.map((feat, fIdx) => (
                           <li
                             key={fIdx}
-                            className="flex items-start gap-2.5 text-sm text-[#D1D5DB]"
+                            className="flex items-start gap-2 text-xs leading-relaxed text-[#D1D5DB] sm:text-[13px]"
                           >
                             <span
-                              className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                              className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
                                 isBestOption
                                   ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-300"
                                   : "border-white/15 bg-white/5 text-white"
                               }`}
                             >
-                              <Check className="h-3 w-3" aria-hidden="true" />
+                              <Check className="h-2.5 w-2.5" aria-hidden="true" />
                             </span>
                             <span>{feat}</span>
                           </li>
@@ -546,20 +544,20 @@ export function CoachingSection({
                     </div>
 
                     {/* Expand Hint + Action Button */}
-                    <div className="relative z-10 mt-7 space-y-2.5">
+                    <div className="relative z-10 mt-6 space-y-2.5">
                       <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#9CA3AF] transition-colors group-hover:text-white">
                         <Expand className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Nhấn thẻ để mở rộng chi tiết giáo án</span>
+                        <span>Nhấn thẻ để mở rộng giáo án</span>
                       </div>
 
-                      <MagneticWrapper strength={0.2} className="w-full">
+                      <MagneticWrapper strength={0.18} className="w-full">
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             openCoachingModal(pkg);
                           }}
-                          className={`flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-white ${
+                          className={`flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-white sm:text-sm ${
                             isBestOption
                               ? "bg-white text-[#0D0F0E] shadow-[0_8px_24px_rgba(255,255,255,0.18)] hover:bg-[#E5E7EB]"
                               : "border border-white/25 bg-transparent text-white hover:bg-white hover:text-[#0D0F0E]"
@@ -567,10 +565,10 @@ export function CoachingSection({
                         >
                           <span>
                             {isBestOption
-                              ? "Chọn gói Best Option"
+                              ? "Chọn Best Option"
                               : "Đăng ký tư vấn"}
                           </span>
-                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                         </button>
                       </MagneticWrapper>
                     </div>
@@ -578,116 +576,6 @@ export function CoachingSection({
                 </div>
               );
             })}
-          </div>
-        )}
-
-        {/* Coaching Online 990k Entry Tier (Compact Horizontal Card in "all" view, centered card in "online" view) */}
-        {onlineTierPackages.length > 0 && (
-          <div
-            className={`${
-              showcasePackages.length > 0
-                ? "mt-8"
-                : "mx-auto mt-8 max-w-2xl"
-            } space-y-4`}
-          >
-            {onlineTierPackages.map((pkg) => (
-              <motion.article
-                key={pkg.id}
-                layoutId={reduced ? undefined : `coaching-card-${pkg.id}`}
-                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                whileHover={reduced ? undefined : { y: -3 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={SPRING_MORPH}
-                onClick={() => setExpandedPkg(pkg)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setExpandedPkg(pkg);
-                  }
-                }}
-                aria-label={`Xem chi tiết giáo án ${pkg.title}`}
-                className="group relative cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#141615]/85 p-5 backdrop-blur-md transition-colors hover:border-white/35 sm:p-6 lg:p-7"
-              >
-                <div className="grid items-center gap-6 lg:grid-cols-12">
-                  {/* Left: Badge, Title, Subtitle & Price */}
-                  <div className="lg:col-span-5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {pkg.badge && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-[#D1D5DB] uppercase">
-                          {pkg.badge}
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#9CA3AF]">
-                        <Clock className="h-3 w-3" aria-hidden="true" />
-                        <OdometerCounter
-                          value={pkg.durationWeeks}
-                          suffix=" Tuần"
-                        />
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 text-lg font-bold leading-snug text-white sm:text-xl">
-                      {pkg.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#9CA3AF] sm:text-sm">
-                      {pkg.subtitle}
-                    </p>
-
-                    <div className="mt-4 flex flex-wrap items-baseline gap-x-1.5">
-                      <span className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                        <OdometerCounter
-                          value={pkg.price}
-                          format="vnd"
-                          suffix="₫"
-                        />
-                      </span>
-                      <span className="text-xs font-medium text-[#9CA3AF]">
-                        / {pkg.durationWeeks} tuần · Tự tập chủ động
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Middle: Features Grid */}
-                  <ul className="grid gap-2.5 sm:grid-cols-2 lg:col-span-5">
-                    {pkg.features.map((feat, fIdx) => (
-                      <li
-                        key={fIdx}
-                        className="flex items-start gap-2 text-xs text-[#D1D5DB] sm:text-sm"
-                      >
-                        <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white">
-                          <Check className="h-2.5 w-2.5" aria-hidden="true" />
-                        </span>
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* Right: CTA */}
-                  <div className="flex flex-col gap-2 lg:col-span-2">
-                    <MagneticWrapper strength={0.18} className="w-full">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openCoachingModal(pkg);
-                        }}
-                        className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/25 bg-transparent px-4 text-xs font-semibold text-white transition-colors hover:bg-white hover:text-[#0D0F0E] sm:text-sm"
-                      >
-                        <span>Đăng ký ngay</span>
-                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      </button>
-                    </MagneticWrapper>
-                    <span className="flex items-center justify-center gap-1 text-[10px] font-medium text-[#9CA3AF] group-hover:text-white">
-                      <Expand className="h-3 w-3" aria-hidden="true" />
-                      <span>Xem chi tiết</span>
-                    </span>
-                  </div>
-                </div>
-              </motion.article>
-            ))}
           </div>
         )}
       </div>

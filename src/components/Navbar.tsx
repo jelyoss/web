@@ -24,6 +24,7 @@ import {
   Store,
   PanelLeftClose,
   PanelLeftOpen,
+  Smartphone,
 } from "lucide-react";
 import { useApp } from "@/components/providers/AppProvider";
 import {
@@ -200,6 +201,7 @@ export function Navbar() {
   };
 
   const isCalculatorActive = pathname === "/calculator";
+  const isAppActive = pathname === "/app";
 
   const handleHomeShowcaseTrigger = (e?: React.MouseEvent) => {
     if (pathname === "/") {
@@ -279,7 +281,7 @@ export function Navbar() {
             : "translate-y-0 opacity-100"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-4 xl:px-8">
           {/* Brand Logo */}
           <Link
             href="/"
@@ -294,8 +296,11 @@ export function Navbar() {
               <Dumbbell className="h-4 w-4" aria-hidden="true" />
             </motion.span>
             <div className="flex flex-col leading-none">
-              <span className="whitespace-nowrap text-base font-bold tracking-tight text-white sm:text-lg">
-                JELYOS <span className="font-light text-[#9CA3AF]">COACHING</span>
+              <span className="whitespace-nowrap text-sm font-bold tracking-tight text-white sm:text-base xl:text-lg">
+                JELYOS{" "}
+                <span className="font-light text-[#9CA3AF] lg:hidden xl:inline">
+                  COACHING
+                </span>
               </span>
               <span className="hidden whitespace-nowrap text-[10px] font-medium tracking-widest text-[#9CA3AF] uppercase 2xl:block">
                 Nguyễn Trung Hậu · Natural Athlete
@@ -303,7 +308,7 @@ export function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Nav Links with RollLink (01..05) + Spring Sliding Active Pill */}
+          {/* Desktop Nav Links with RollLink (01..05) + Highlighted Neon App Tab */}
           <nav
             aria-label="Điều hướng chính"
             className="hidden items-center gap-0.5 rounded-full border border-white/10 bg-[#141615]/80 p-1 lg:flex xl:gap-1"
@@ -327,6 +332,7 @@ export function Navbar() {
                   <RollLink
                     href={link.href}
                     index={link.index}
+                    indexClassName="hidden xl:inline"
                     label={link.label}
                     active={active}
                     onClick={(e) => {
@@ -339,7 +345,7 @@ export function Navbar() {
                         setActiveSection(link.sectionId);
                       }
                     }}
-                    className={`relative z-10 flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white xl:px-2.5 ${
+                    className={`relative z-10 flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-1.5 text-[11px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white xl:px-2.5 xl:text-xs ${
                       active
                         ? "text-[#0D0F0E]"
                         : "text-[#9CA3AF] hover:text-white"
@@ -364,20 +370,50 @@ export function Navbar() {
               <RollLink
                 href="/calculator"
                 index="05"
+                indexClassName="hidden xl:inline"
                 label="TDEE & Macro"
                 active={isCalculatorActive}
-                icon={<Calculator className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                className={`relative z-10 flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white xl:px-2.5 ${
+                icon={<Calculator className="hidden h-3.5 w-3.5 shrink-0 xl:block" aria-hidden="true" />}
+                className={`relative z-10 flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-1.5 text-[11px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-white xl:px-2.5 xl:text-xs ${
                   isCalculatorActive
                     ? "text-[#0D0F0E]"
                     : "text-[#9CA3AF] hover:text-white"
                 }`}
               />
             </div>
+
+            {/* Highlighted Neon-Lime Glow Outline Tab: Ứng dụng App (/app) */}
+            <motion.div
+              whileHover={reduced ? undefined : { y: -1.5, scale: 1.03 }}
+              whileTap={reduced ? undefined : { scale: 0.96 }}
+              transition={SPRING_BOUNCY}
+              className="relative ml-0.5 shrink-0"
+            >
+              <Link
+                href="/app"
+                data-app-nav-outline="true"
+                data-active={isAppActive ? "true" : undefined}
+                aria-current={isAppActive ? "page" : undefined}
+                className={`relative z-10 flex min-h-[34px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#A3E635]/85 bg-[#A3E635]/[0.07] px-2 py-1.5 text-[11px] font-bold text-[#B4F72E] shadow-[0_0_14px_rgba(163,230,53,0.32),inset_0_0_10px_rgba(163,230,53,0.1)] transition-all duration-250 hover:border-[#B4F72E] hover:bg-[#A3E635]/[0.14] hover:shadow-[0_0_24px_rgba(163,230,53,0.62),inset_0_0_14px_rgba(163,230,53,0.18)] focus-visible:outline-2 focus-visible:outline-[#A3E635] focus-visible:outline-offset-2 xl:gap-1.5 xl:px-3 xl:text-xs ${
+                  isAppActive
+                    ? "border-[#B4F72E] bg-[#A3E635]/[0.16] shadow-[0_0_22px_rgba(163,230,53,0.58),inset_0_0_12px_rgba(163,230,53,0.18)]"
+                    : ""
+                }`}
+              >
+                <Smartphone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Ứng dụng App</span>
+                <span
+                  data-app-nav-outline-badge="true"
+                  className="hidden rounded-full border border-[#A3E635]/55 bg-[#A3E635]/15 px-1.5 py-[1px] text-[9px] font-bold tracking-wider text-[#A3E635] uppercase xl:inline-flex"
+                >
+                  NEW
+                </span>
+              </Link>
+            </motion.div>
           </nav>
 
           {/* Actions: Display Settings Popover + Cart + Auth */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 xl:gap-2">
             <div ref={settingsRef} className="relative hidden sm:block">
               <motion.button
                 type="button"
@@ -452,14 +488,14 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => openAuthModal("login")}
-                  className="flex min-h-[40px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-white/20 bg-transparent px-3.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-white/10"
+                  className="flex min-h-[38px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-white/20 bg-transparent px-2.5 text-[11px] font-medium text-white transition-colors duration-150 hover:bg-white/10 xl:min-h-[40px] xl:px-3.5 xl:text-xs"
                 >
                   Đăng nhập
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal("register")}
-                  className="flex min-h-[40px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-white px-3.5 text-xs font-semibold text-[#0D0F0E] transition-colors duration-150 hover:bg-white/90"
+                  className="flex min-h-[38px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-white px-2.5 text-[11px] font-semibold text-[#0D0F0E] transition-colors duration-150 hover:bg-white/90 xl:min-h-[40px] xl:px-3.5 xl:text-xs"
                 >
                   Đăng ký
                 </button>
@@ -544,6 +580,25 @@ export function Navbar() {
                 >
                   <Calculator className="h-4 w-4" aria-hidden="true" />
                   <span>Tính TDEE &amp; Macro</span>
+                </Link>
+                <Link
+                  href="/app"
+                  data-app-nav-outline="true"
+                  data-active={isAppActive ? "true" : undefined}
+                  aria-current={isAppActive ? "page" : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className="my-1 flex min-h-[46px] items-center justify-between gap-2 rounded-xl border border-[#A3E635]/85 bg-[#A3E635]/[0.08] px-3.5 text-base font-bold text-[#B4F72E] shadow-[0_0_16px_rgba(163,230,53,0.28),inset_0_0_10px_rgba(163,230,53,0.08)] transition-all duration-200 hover:border-[#B4F72E] hover:bg-[#A3E635]/[0.15] hover:shadow-[0_0_24px_rgba(163,230,53,0.5)]"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Ứng dụng App (OpenGym)</span>
+                  </span>
+                  <span
+                    data-app-nav-outline-badge="true"
+                    className="rounded-full border border-[#A3E635]/55 bg-[#A3E635]/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#A3E635] uppercase"
+                  >
+                    FREE
+                  </span>
                 </Link>
                 <Link
                   href="/dashboard"
@@ -771,6 +826,34 @@ export function Navbar() {
                     </Link>
                   </RubberDockItem>
 
+                  {/* Highlighted Neon-Lime Glow Outline App Button in Left Dock */}
+                  <RubberDockItem
+                    mouseAxis={dockMouseY}
+                    orientation="vertical"
+                    label="06 · Ứng dụng App (OpenGym)"
+                    active={isAppActive}
+                    onHoverChange={setDockTooltip}
+                  >
+                    <Link
+                      href="/app"
+                      data-app-nav-outline="true"
+                      data-active={isAppActive ? "true" : undefined}
+                      aria-label="Ứng dụng App OpenGym"
+                      aria-current={isAppActive ? "page" : undefined}
+                      className={`relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#A3E635]/85 bg-[#A3E635]/[0.08] text-[#B4F72E] shadow-[0_0_14px_rgba(163,230,53,0.34),inset_0_0_10px_rgba(163,230,53,0.1)] transition-all duration-200 hover:border-[#B4F72E] hover:bg-[#A3E635]/[0.16] hover:shadow-[0_0_22px_rgba(163,230,53,0.6)] focus-visible:outline-2 focus-visible:outline-[#A3E635] ${
+                        isAppActive
+                          ? "border-[#B4F72E] bg-[#A3E635]/[0.18] shadow-[0_0_22px_rgba(163,230,53,0.62)]"
+                          : ""
+                      }`}
+                    >
+                      <Smartphone className="h-4 w-4" aria-hidden="true" />
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#A3E635] shadow-[0_0_8px_#A3E635]"
+                      />
+                    </Link>
+                  </RubberDockItem>
+
                   <span className="my-0.5 h-px w-6 bg-white/15" aria-hidden="true" />
 
                   {/* Dock Settings Popover Trigger */}
@@ -842,7 +925,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.95 }}
             transition={SPRING_SNAPPY}
-            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 z-40 flex items-center gap-0.5 rounded-full border border-white/15 bg-[#141615]/92 p-1.5 shadow-2xl backdrop-blur-xl sm:left-1/2 sm:gap-1 sm:-translate-x-1/2 lg:hidden"
+            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-2.5 z-40 flex items-center gap-0.5 rounded-full border border-white/15 bg-[#141615]/92 p-1.5 shadow-2xl backdrop-blur-xl sm:left-1/2 sm:gap-1 sm:-translate-x-1/2 lg:hidden"
           >
             {NAV_LINKS.map((link) => {
               const active = isNavActive(link);
@@ -864,7 +947,7 @@ export function Navbar() {
                       setActiveSection(link.sectionId);
                     }
                   }}
-                  className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors max-[359px]:h-9 max-[359px]:w-9 ${
+                  className={`relative flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:h-10 sm:w-10 ${
                     active
                       ? "text-[#0D0F0E]"
                       : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
@@ -888,7 +971,7 @@ export function Navbar() {
               aria-label="TDEE & Macro"
               aria-current={isCalculatorActive ? "page" : undefined}
               data-active-pill-text={isCalculatorActive ? "true" : undefined}
-              className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors max-[359px]:h-9 max-[359px]:w-9 ${
+              className={`relative flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:h-10 sm:w-10 ${
                 isCalculatorActive
                   ? "text-[#0D0F0E]"
                   : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
@@ -905,13 +988,29 @@ export function Navbar() {
               <Calculator className="relative z-10 h-4 w-4" aria-hidden="true" />
             </Link>
 
+            {/* Highlighted Neon-Lime Glow Outline App Button in Bottom Dock */}
+            <Link
+              href="/app"
+              data-app-nav-outline="true"
+              data-active={isAppActive ? "true" : undefined}
+              aria-label="Ứng dụng App (OpenGym)"
+              aria-current={isAppActive ? "page" : undefined}
+              className={`relative mx-0.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#A3E635]/85 bg-[#A3E635]/[0.1] text-[#B4F72E] shadow-[0_0_14px_rgba(163,230,53,0.38),inset_0_0_8px_rgba(163,230,53,0.12)] transition-all duration-200 hover:border-[#B4F72E] hover:bg-[#A3E635]/[0.18] hover:shadow-[0_0_22px_rgba(163,230,53,0.65)] sm:h-10 sm:w-10 ${
+                isAppActive
+                  ? "border-[#B4F72E] bg-[#A3E635]/[0.2] shadow-[0_0_22px_rgba(163,230,53,0.65)]"
+                  : ""
+              }`}
+            >
+              <Smartphone className="relative z-10 h-4 w-4" aria-hidden="true" />
+            </Link>
+
             <span className="mx-0.5 h-5 w-px bg-white/15" aria-hidden="true" />
 
             <button
               type="button"
               onClick={() => setTabletMenuOpen(true)}
               aria-label="Mở tùy chỉnh & giỏ hàng"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#D1D5DB] transition-colors hover:bg-white/10 hover:text-white max-[359px]:h-9 max-[359px]:w-9"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#D1D5DB] transition-colors hover:bg-white/10 hover:text-white sm:h-10 sm:w-10"
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             </button>

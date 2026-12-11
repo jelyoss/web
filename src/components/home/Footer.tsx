@@ -39,6 +39,7 @@ const FOOTER_QUICK_LINKS = [
   { index: "04", label: "Supplements", href: "/store" },
   { index: "05", label: "Hỏi đáp FAQ", href: "/#faq" },
   { index: "06", label: "Tính TDEE & Macro", href: "/calculator" },
+  { index: "07", label: "Ứng dụng App", href: "/app" },
 ];
 
 export function Footer() {

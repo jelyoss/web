@@ -2,7 +2,10 @@ import React, { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { MacroCalculatorClient } from "@/components/calculator/MacroCalculatorClient";
 import { Footer } from "@/components/home/Footer";
-import { FALLBACK_PACKAGES } from "@/lib/fallback-catalog";
+import {
+  FALLBACK_PACKAGES,
+  normalizeCoachingPackages,
+} from "@/lib/fallback-catalog";
 import type { CoachingPackageDTO } from "@/types/domain";
 
 async function CalculatorData() {
@@ -14,21 +17,23 @@ async function CalculatorData() {
     });
 
     if (rawPackages.length > 0) {
-      packages = rawPackages.map((p) => ({
-        id: p.id,
-        title: p.title,
-        slug: p.slug,
-        subtitle: p.subtitle,
-        description: p.description,
-        price: p.price,
-        durationWeeks: p.durationWeeks,
-        badge: p.badge,
-        features: Array.isArray(p.features)
-          ? p.features.map((f) => String(f))
-          : [],
-        isHighlighted: p.isHighlighted,
-        sortOrder: p.sortOrder,
-      }));
+      packages = normalizeCoachingPackages(
+        rawPackages.map((p) => ({
+          id: p.id,
+          title: p.title,
+          slug: p.slug,
+          subtitle: p.subtitle,
+          description: p.description,
+          price: p.price,
+          durationWeeks: p.durationWeeks,
+          badge: p.badge,
+          features: Array.isArray(p.features)
+            ? p.features.map((f) => String(f))
+            : [],
+          isHighlighted: p.isHighlighted,
+          sortOrder: p.sortOrder,
+        }))
+      );
     }
   } catch {
     // Graceful fallback when DATABASE_URL is not configured locally

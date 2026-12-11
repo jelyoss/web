@@ -8,7 +8,11 @@ import { FeaturedSupplementsSection } from "@/components/home/FeaturedSupplement
 import { FaqSection } from "@/components/home/FaqSection";
 import { Footer } from "@/components/home/Footer";
 import { ScrollPaginationDots } from "@/components/motion";
-import { FALLBACK_PACKAGES, FALLBACK_PRODUCTS } from "@/lib/fallback-catalog";
+import {
+  FALLBACK_PACKAGES,
+  FALLBACK_PRODUCTS,
+  normalizeCoachingPackages,
+} from "@/lib/fallback-catalog";
 import type {
   AchievementDTO,
   CoachingPackageDTO,
@@ -39,21 +43,23 @@ async function HomeDatabaseContent() {
     ]);
 
     if (rawPackages.length > 0) {
-      packages = rawPackages.map((p) => ({
-        id: p.id,
-        title: p.title,
-        slug: p.slug,
-        subtitle: p.subtitle,
-        description: p.description,
-        price: p.price,
-        durationWeeks: p.durationWeeks,
-        badge: p.badge,
-        features: Array.isArray(p.features)
-          ? p.features.map((f) => String(f))
-          : [],
-        isHighlighted: p.isHighlighted,
-        sortOrder: p.sortOrder,
-      }));
+      packages = normalizeCoachingPackages(
+        rawPackages.map((p) => ({
+          id: p.id,
+          title: p.title,
+          slug: p.slug,
+          subtitle: p.subtitle,
+          description: p.description,
+          price: p.price,
+          durationWeeks: p.durationWeeks,
+          badge: p.badge,
+          features: Array.isArray(p.features)
+            ? p.features.map((f) => String(f))
+            : [],
+          isHighlighted: p.isHighlighted,
+          sortOrder: p.sortOrder,
+        }))
+      );
     }
 
     achievements = rawAchievements.map((a) => ({

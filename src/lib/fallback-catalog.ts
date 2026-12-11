@@ -16,85 +16,138 @@ export const FALLBACK_CATEGORIES: FallbackCategoryDTO[] = [
 export const FALLBACK_PACKAGES: CoachingPackageDTO[] = [
   {
     id: "pkg-coaching-online",
-    title: "Coaching Online — Plan Tập Luyện & Dinh Dưỡng",
+    title: "Coaching Online · Plan Tự Tập",
     slug: "coaching-online-plan",
-    subtitle: "Lịch tập Hypertrophy & khung Macro cá nhân hóa cho người chủ động tự tập",
+    subtitle: "Giáo án Hypertrophy & khung Macro cá nhân hóa cho người tự tập chủ động",
     description:
-      "Gói Coaching Online tiết kiệm gồm trọn bộ Plan tập luyện Hypertrophy cá nhân hóa theo lịch sinh hoạt, mục tiêu tăng cơ hoặc giảm mỡ, đi kèm hướng dẫn kỹ thuật và khung Macro món Việt dễ áp dụng.",
+      "Lộ trình tiết kiệm dành cho người đã nắm kỹ thuật nền tảng muốn có giáo án bài bản 12 tuần, công thức tính TDEE/Macro món Việt và bảng log tăng tải tạ đồng bộ OpenGym.",
     price: 990000,
     durationWeeks: 12,
     badge: "Coaching Online",
     isHighlighted: false,
     sortOrder: 1,
     features: [
-      "Thiết kế Plan tập luyện Hypertrophy cá nhân hóa trọn lộ trình 12 tuần",
-      "Tính chuẩn TDEE, Macro & khung thực đơn món Việt linh hoạt theo mục tiêu",
-      "Hướng dẫn kỹ thuật bài tập & bảng theo dõi tăng tải Progressive Overload",
-      "Giải đáp thắc mắc cơ bản qua tin nhắn trong suốt quá trình tự tập",
+      "File giáo án Hypertrophy 12 tuần chia lịch 3–6 buổi kèm video mẫu kỹ thuật",
+      "Bảng quy đổi TDEE, Macro & danh sách thực phẩm Việt dễ tự đi chợ",
+      "Template theo dõi Progressive Overload & mức RIR tương thích app OpenGym",
+      "Giải đáp kỹ thuật và tinh chỉnh định kỳ qua tin nhắn mỗi 2 tuần",
     ],
   },
   {
     id: "pkg-lean-bulk",
     title: "Coaching 1-1 Tăng Cơ Sạch (Lean Bulk)",
     slug: "lean-bulk",
-    subtitle: "Xây dựng khối cơ nạc bền vững, hạn chế tích mỡ thừa",
+    subtitle: "Thặng dư Calo thông minh phát triển khung cơ nạc V-taper, hạn chế mỡ bụng",
     description:
-      "Phác đồ tập luyện Hypertrophy chuẩn khoa học kết hợp chiến lược thặng dư Calo thông minh (Lean Surplus) dành cho người gầy khó tăng cân hoặc VĐV muốn nâng tầm khung cơ cùng sự đồng hành 1-1.",
+      "Phác đồ tăng cơ nạc chuyên sâu (Lean Surplus +150–250 kcal) dành cho người gầy khó tăng cân hoặc người tập muốn mở rộng vai, dày lưng xô và cải thiện nhóm cơ yếu cùng Coach 1-1.",
     price: 1990000,
     durationWeeks: 12,
-    badge: "Coaching 1-1 · Tăng cơ sạch",
+    badge: "Coaching 1-1 · Tăng cơ",
     isHighlighted: false,
     sortOrder: 2,
     features: [
-      "Thiết kế lịch tập Hypertrophy cá nhân hóa theo số buổi/tuần",
-      "Tính toán TDEE, Macro & thực đơn tăng cơ sạch linh hoạt theo món Việt",
-      "Chấm form kỹ thuật từng bài tập qua video hàng tuần cùng Coach",
-      "Check-in cân nặng, số đo & điều chỉnh Macro mỗi Chủ Nhật",
-      "Tư vấn lộ trình Supplement tối ưu (Whey, Creatine)",
+      "Chiến lược thặng dư Calo sạch tối ưu tỷ lệ tăng cơ nạc / hạn chế tích mỡ",
+      "Phân bổ volume ưu tiên nhóm cơ yếu (vai, lưng xô, đùi) theo khung xương",
+      "Chấm form kỹ thuật từng set nặng qua video hàng tuần cùng Coach Hậu",
+      "Check-in cân nặng, số đo & tăng tải tạ mỗi Chủ Nhật (12 lần)",
+      "Tối ưu nạp Carb quanh buổi tập & phác đồ Creatine / Whey hiệu quả",
     ],
   },
   {
     id: "pkg-cutting",
-    title: "Coaching 1-1 Giảm Mỡ Giữ Cơ (Cutting / Fat Loss)",
+    title: "Coaching 1-1 Siết Mỡ & Tái Cấu Trúc (Cutting)",
     slug: "cutting-fat-loss",
-    subtitle: "Siết mỡ sắc nét, bảo toàn tối đa khối lượng cơ bắp tự nhiên",
+    subtitle: "Giảm mỡ sâu về 8–12%, hiện rõ múi bụng nhưng giữ trọn khối cơ tự nhiên",
     description:
-      "Chương trình Coaching 1-1 thâm hụt Calo có kiểm soát kết hợp quản lý Cardio thông minh, giúp giảm tỷ lệ mỡ cơ thể xuống mức 8-12% mà không gây mệt mỏi hay mất cơ.",
+      "Chương trình Coaching 1-1 toàn diện nhất: thâm hụt Calo xoay vòng kết hợp Diet Breaks & Refeed chống chững cân, quản lý Cardio NEAT thông minh và đồng hành sát sao 24/7.",
     price: 2290000,
     durationWeeks: 12,
-    badge: "Coaching 1-1 · Phổ biến nhất",
-    isHighlighted: false,
+    badge: "Phổ biến nhất",
+    isHighlighted: true,
     sortOrder: 3,
     features: [
-      "Chiến lược thâm hụt Calo theo từng giai đoạn (Diet Breaks & Refeed)",
-      "Lịch tập tạ giữ cơ + lộ trình Cardio đốt mỡ tối ưu",
-      "Thực đơn giàu Protein, dễ nấu, phù hợp dân văn phòng & sinh viên",
-      "Check-in 1-1 mỗi tuần qua ảnh thể hình & chỉ số vòng eo",
-      "Hỗ trợ giải đáp trực tiếp 24/7 cùng Coach Nguyễn Trung Hậu",
+      "Thâm hụt Calo theo từng giai đoạn kèm Diet Breaks & Refeed tránh chững mỡ",
+      "Giáo án tạ giữ cơ chuẩn 0–2 RIR kết hợp phân bổ Cardio LISS/NEAT thông minh",
+      "Thực đơn giàu Protein ít ngán, linh hoạt khi đi ăn ngoài cho dân văn phòng",
+      "Check-in 1-1 mỗi tuần qua ảnh góc chuẩn & theo dõi vòng eo, tỷ lệ mỡ",
+      "Hỗ trợ điều chỉnh thực đơn & giải đáp trực tiếp 24/7 cùng Coach Nguyễn Trung Hậu",
     ],
   },
   {
     id: "pkg-contest-prep",
-    title: "Coaching 1-1 Chuyên Nghiệp (Contest Prep & Posing)",
+    title: "Coaching 1-1 Chuyên Nghiệp (Contest Prep)",
     slug: "contest-prep-posing",
-    subtitle:
-      "Lộ trình Peak Week, cắt nước và Posing sân khấu chuẩn NPC/Global Classic",
+    subtitle: "Lộ trình 16 tuần Peak Week, cắt nước & Posing chuẩn NPC / Global Classic",
     description:
-      "Đồng hành trực tiếp 1-1 cùng Coach Nguyễn Trung Hậu (Top 1 Junior & Top 2 Open Bantamweight Global Classic) từ giai đoạn Pre-Prep đến khi bước lên sàn đấu với trạng thái khô nét nhất.",
+      "Đồng hành trực tiếp 1-1 cùng Coach Nguyễn Trung Hậu (Top 1 Junior & Top 2 Open Bantamweight Global Classic) từ giai đoạn Pre-Prep đến khi bước lên sàn đấu ở độ khô nét đỉnh cao.",
     price: 3990000,
     durationWeeks: 16,
-    badge: "Coaching 1-1 · Chuyên nghiệp",
-    isHighlighted: true,
+    badge: "Thi đấu · Peak Week",
+    isHighlighted: false,
     sortOrder: 4,
     features: [
-      "Lộ trình 16 tuần Contest Prep cá nhân hóa cho hạng cân Natural Bodybuilding / Physique",
-      "Chiến lược Peak Week chi tiết từng giờ (Carb Load, Sodium, Water Manipulation)",
-      "Hướng dẫn Posing 1-1 (Mandatory Poses & Routine) trực tiếp hoặc Video Call",
-      "Kiểm tra tình trạng cơ thể 2-3 lần/tuần trong 4 tuần cuối trước giải",
-      "Hỗ trợ chọn trang phục, màu nhuộm da (Tanning) và tâm lý hậu trường ngày thi",
+      "Phác đồ 16 tuần Contest Prep cá nhân hóa cho hạng cân Natural Bodybuilding / Physique",
+      "Kịch bản Peak Week từng giờ (Carb Load, Sodium & Water Manipulation)",
+      "Huấn luyện Posing 1-1 (Mandatory Poses & Routine) trực tiếp hoặc Video Call",
+      "Check-in mật độ cao 2–3 lần/tuần trong 4 tuần nước rút cuối trước giải",
+      "Tư vấn màu nhuộm da (Tanning), quần thi đấu & chiến thuật hậu trường",
     ],
   },
 ];
+
+/**
+ * Guarantees all 4 distinct Jelyos Coaching packages are always rendered without
+ * duplicates or missing tiers — even if the remote database has an older 3-package seed
+ * or accidentally duplicated rows. Preserves DB row IDs for matching slugs so Prisma
+ * subscriptions remain intact.
+ */
+export function normalizeCoachingPackages(
+  rawPackages?: CoachingPackageDTO[] | null
+): CoachingPackageDTO[] {
+  const input = Array.isArray(rawPackages) ? rawPackages : [];
+  const bySlug = new Map<string, CoachingPackageDTO>();
+
+  for (const pkg of input) {
+    if (!pkg || !pkg.slug) continue;
+    const slugKey = pkg.slug.trim().toLowerCase();
+    if (!bySlug.has(slugKey)) {
+      bySlug.set(slugKey, pkg);
+    }
+  }
+
+  const canonical = FALLBACK_PACKAGES.map((canon) => {
+    const dbMatch = bySlug.get(canon.slug);
+    if (!dbMatch) return canon;
+    // Keep DB record ID so subscription foreign keys work, while enforcing distinct canonical tiers & pricing
+    return {
+      ...canon,
+      id: dbMatch.id,
+    };
+  });
+
+  const seenSlugs = new Set(canonical.map((p) => p.slug.toLowerCase()));
+  const seenTitles = new Set(canonical.map((p) => p.title.trim().toLowerCase()));
+  const seenDescriptions = new Set(
+    canonical.map((p) => p.description.trim().toLowerCase())
+  );
+
+  // Append any genuinely distinct custom packages created by Admin without allowing duplicates
+  const extras: CoachingPackageDTO[] = [];
+  for (const pkg of input) {
+    const slug = (pkg.slug ?? "").trim().toLowerCase();
+    const title = (pkg.title ?? "").trim().toLowerCase();
+    const desc = (pkg.description ?? "").trim().toLowerCase();
+    if (!slug || seenSlugs.has(slug) || seenTitles.has(title) || seenDescriptions.has(desc)) {
+      continue;
+    }
+    seenSlugs.add(slug);
+    seenTitles.add(title);
+    seenDescriptions.add(desc);
+    extras.push({ ...pkg, isHighlighted: false });
+  }
+
+  return [...canonical, ...extras].sort((a, b) => a.sortOrder - b.sortOrder);
+}
 
 export const FALLBACK_PRODUCTS: ProductDTO[] = [
   {

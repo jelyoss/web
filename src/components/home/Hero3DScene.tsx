@@ -1239,10 +1239,10 @@ export function Hero3DScene({
         const runwayEl = document.getElementById("hero-stage-runway");
         const achEl = document.getElementById("achievements");
         const exitY = achEl
-          ? achEl.getBoundingClientRect().top + scrollY - vh * 0.16
+          ? achEl.getBoundingClientRect().top + scrollY - vh * 0.42
           : runwayEl
-          ? runwayEl.offsetTop + runwayEl.offsetHeight - vh * 0.25
-          : (focusAnchors[3] as number) + vh * 0.85;
+          ? runwayEl.offsetTop + runwayEl.offsetHeight - vh * 0.45
+          : (focusAnchors[3] as number) + vh * 0.72;
 
         const anchors = [
           0,
