@@ -39,6 +39,18 @@ html {
   overflow-x: hidden;
   background-color: #0D0F0E;
   color: #FFFFFF;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Phones & tablets: prevent iOS Safari auto-zoom when focusing small form fields */
+@media (pointer: coarse) and (max-width: 1023px) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 body {

@@ -393,7 +393,7 @@ export function StoreAssistantWidget() {
   return (
     <>
       {/* Floating Compact AI Trigger Pill — cleanly positioned beside GooQuickMenu, never overlaps Left Dock */}
-      <div className="fixed bottom-[76px] right-4 z-40 lg:bottom-6 lg:right-[84px]">
+      <div className="fixed bottom-[calc(max(1rem,env(safe-area-inset-bottom))+60px)] right-3 z-40 sm:right-4 lg:bottom-6 lg:right-[84px]">
         <motion.button
           type="button"
           onClick={() => setOpen((v) => !v)}
@@ -441,10 +441,10 @@ export function StoreAssistantWidget() {
             }
             transition={SPRING_MORPH}
             style={{ transformOrigin: "bottom right" }}
-            className={`fixed bottom-[134px] right-4 z-50 flex flex-col overflow-hidden rounded-2xl border border-white/20 bg-[#141615] shadow-[0_24px_70px_rgba(0,0,0,0.68)] transition-[max-width,height] duration-300 ease-out lg:bottom-20 lg:right-6 ${
+            className={`fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom)))] z-50 flex flex-col overflow-hidden rounded-2xl border border-white/20 bg-[#141615] shadow-[0_24px_70px_rgba(0,0,0,0.68)] transition-[max-width,height] duration-300 ease-out sm:inset-x-auto sm:right-4 sm:bottom-[134px] sm:w-[calc(100vw-2rem)] lg:bottom-20 lg:right-6 ${
               activeTab === "physique"
-                ? "h-[600px] max-h-[80vh] w-[calc(100vw-2rem)] max-w-[468px]"
-                : "h-[530px] max-h-[75vh] w-[calc(100vw-2rem)] max-w-[405px]"
+                ? "h-[min(640px,calc(100dvh-1.5rem))] sm:h-[600px] sm:max-h-[calc(100dvh-160px)] sm:max-w-[468px] lg:max-h-[80vh]"
+                : "h-[min(560px,calc(100dvh-1.5rem))] sm:h-[530px] sm:max-h-[calc(100dvh-160px)] sm:max-w-[405px] lg:max-h-[75vh]"
             }`}
           >
             {/* Header */}

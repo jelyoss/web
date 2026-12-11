@@ -817,6 +817,7 @@ function ChoreographyStageRig({
   theme = "dark",
   onModelReady,
   reducedMotion = false,
+  orbitEnabled = true,
 }: {
   runwayProgressRef: React.MutableRefObject<number>;
   pointerRef: React.MutableRefObject<{ x: number; y: number }>;
@@ -824,6 +825,7 @@ function ChoreographyStageRig({
   theme?: "dark" | "light";
   onModelReady?: () => void;
   reducedMotion?: boolean;
+  orbitEnabled?: boolean;
 }) {
   const modelGroupRef = useRef<THREE.Group>(null);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -958,6 +960,7 @@ function ChoreographyStageRig({
     <>
       <OrbitControls
         ref={controlsRef}
+        enabled={orbitEnabled}
         enableZoom={false}
         enablePan={false}
         enableDamping
@@ -1019,6 +1022,9 @@ export function Hero3DScene({
   const [canvasOpacity, setCanvasOpacity] = useState(1);
   const [canvasHidden, setCanvasHidden] = useState(false);
   const [canOrbitInteract, setCanOrbitInteract] = useState(true);
+  // Only desktop mouse users (fine pointer + hover, >= 1024px) may orbit the statue.
+  // Phones & tablets never capture touches on the canvas so swipe-to-scroll always works.
+  const [isFinePointerDesktop, setIsFinePointerDesktop] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   const rawRunwayProgress = useMotionValue(0);
@@ -1038,6 +1044,8 @@ export function Hero3DScene({
   // Track pointer across window for silky cursor parallax & Rim Light sweeping
   useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
+      // Touch / pen drags are page scrolls, not cursor parallax — keep statue steady
+      if (e.pointerType !== "mouse") return;
       const vw = Math.max(window.innerWidth, 1);
       const vh = Math.max(window.innerHeight, 1);
       pointerRef.current.x = (e.clientX / vw) * 2 - 1;
@@ -1096,6 +1104,20 @@ export function Hero3DScene({
   }, [smoothRunwayProgress]);
 
   useEffect(() => {
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)");
+    const sync = () => {
+      setIsFinePointerDesktop(mq.matches);
+      if (!mq.matches) {
+        pointerRef.current.x = 0;
+        pointerRef.current.y = 0;
+      }
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
     const onVisibility = () => {
       setIsVisibleTab(document.visibilityState === "visible");
     };
@@ -1118,6 +1140,7 @@ export function Hero3DScene({
   const gridMain = theme === "light" ? "#CBD5E1" : "#374151";
   const gridSub = theme === "light" ? "#E2E8F0" : "#1F2937";
   const isActiveStage = isVisibleTab && !canvasHidden;
+  const orbitInteractive = isFinePointerDesktop && canOrbitInteract && !canvasHidden;
 
   return (
     <div
@@ -1127,12 +1150,18 @@ export function Hero3DScene({
         visibility: canvasHidden ? "hidden" : "visible",
       }}
       className={`fixed inset-0 z-0 h-full w-full ${
-        canvasHidden || !canOrbitInteract ? "pointer-events-none" : "pointer-events-auto"
+        orbitInteractive ? "pointer-events-auto" : "pointer-events-none"
       }`}
     >
       <Canvas
+        // R3F's wrapper div sets pointer-events:auto inline, overriding the parent's
+        // pointer-events-none — override explicitly so touches/scrolls pass through.
+        style={{
+          pointerEvents: orbitInteractive ? "auto" : "none",
+          touchAction: "pan-y",
+        }}
         shadows
-        dpr={[1, 1.5]}
+        dpr={isFinePointerDesktop ? [1, 1.5] : [1, 1.25]}
         camera={{ position: [0, 0.16, 5.55], fov: 42 }}
         frameloop={isActiveStage ? "always" : "demand"}
         gl={{
@@ -1170,12 +1199,13 @@ export function Hero3DScene({
           theme={theme}
           onModelReady={handleModelReady}
           reducedMotion={prefersReducedMotion}
+          orbitEnabled={orbitInteractive}
         />
         <SilverParticleField
           theme={theme}
           pointerRef={pointerRef}
           reducedMotion={prefersReducedMotion}
-          count={1000}
+          count={isFinePointerDesktop ? 1000 : 480}
         />
       </Canvas>
 

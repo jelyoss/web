@@ -49,7 +49,7 @@ export function HeroSection() {
        * ===================================================================== */}
       <section
         id="top"
-        className="relative z-10 flex min-h-[calc(100vh-65px)] items-center"
+        className="relative z-10 flex min-h-[calc(100svh-65px)] items-center"
       >
         <div className="mx-auto flex w-full max-w-7xl flex-col justify-between gap-10 px-4 pt-12 pb-16 sm:px-6 lg:flex-row lg:items-center lg:gap-8 lg:px-8 lg:pt-12 lg:pb-16">
           {/* Left Column (~460px): Editorial Typography & Magnetic Pill CTAs */}
@@ -144,7 +144,7 @@ export function HeroSection() {
             className="pointer-events-auto flex w-full shrink-0 flex-col gap-4 lg:w-[345px] xl:w-[368px]"
           >
             <ParallaxGlassFlipCard
-              className="min-w-[300px]"
+              className="w-full sm:min-w-[300px]"
               front={
                 <div className="flex items-start gap-3.5">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white">
@@ -194,7 +194,7 @@ export function HeroSection() {
             />
 
             <ParallaxGlassFlipCard
-              className="min-w-[300px]"
+              className="w-full sm:min-w-[300px]"
               front={
                 <div className="flex items-start gap-3.5">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white">
@@ -251,7 +251,7 @@ export function HeroSection() {
        * ===================================================================== */}
       <section
         aria-label="Phương pháp Hypertrophy Bắp tay và Cầu vai"
-        className="relative z-10 flex min-h-[88vh] items-center py-16"
+        className="relative z-10 flex min-h-[92svh] items-end pt-[38svh] pb-24 lg:min-h-[88vh] lg:items-center lg:py-16"
       >
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.div
@@ -261,7 +261,7 @@ export function HeroSection() {
             transition={reduced ? { duration: 0.2 } : SPRING_GENTLE}
             className="pointer-events-auto max-w-md"
           >
-            <SpotlightCard className="rounded-2xl border border-white/15 bg-[#141615]/78 p-6 shadow-2xl backdrop-blur-md sm:p-7">
+            <SpotlightCard className="rounded-2xl border border-white/15 bg-[#141615]/85 p-5 shadow-2xl backdrop-blur-md sm:p-7 lg:bg-[#141615]/78">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-[10px] font-semibold tracking-widest text-[#D1D5DB] uppercase">
                 <Dumbbell className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                 <ScrambleText text="FOCUS 01 · HYPERTROPHY PRECISION" />
@@ -288,7 +288,7 @@ export function HeroSection() {
                   <p className="text-[10px] font-semibold tracking-wider text-[#9CA3AF] uppercase">
                     Biên độ tăng tải
                   </p>
-                  <p className="mt-1 text-lg font-bold text-white">
+                  <p className="mt-1 text-base font-bold text-white sm:text-lg">
                     RIR 0–2 · Chuẩn Form
                   </p>
                 </div>
@@ -296,7 +296,7 @@ export function HeroSection() {
                   <p className="text-[10px] font-semibold tracking-wider text-[#9CA3AF] uppercase">
                     Chấm kỹ thuật
                   </p>
-                  <p className="mt-1 text-lg font-bold text-white">
+                  <p className="mt-1 text-base font-bold text-white sm:text-lg">
                     Video 1-1 Hàng Tuần
                   </p>
                 </div>
@@ -311,7 +311,7 @@ export function HeroSection() {
        * ===================================================================== */}
       <section
         aria-label="Kiểm soát Cơ bụng và Tỷ lệ hình thể"
-        className="relative z-10 flex min-h-[85vh] items-center py-16"
+        className="relative z-10 flex min-h-[92svh] items-end pt-[38svh] pb-24 lg:min-h-[85vh] lg:items-center lg:py-16"
       >
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <motion.div
@@ -321,7 +321,7 @@ export function HeroSection() {
             transition={reduced ? { duration: 0.2 } : SPRING_GENTLE}
             className="pointer-events-auto max-w-md"
           >
-            <SpotlightCard className="rounded-2xl border border-white/15 bg-[#141615]/78 p-6 shadow-2xl backdrop-blur-md sm:p-7">
+            <SpotlightCard className="rounded-2xl border border-white/15 bg-[#141615]/85 p-5 shadow-2xl backdrop-blur-md sm:p-7 lg:bg-[#141615]/78">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-[10px] font-semibold tracking-widest text-[#D1D5DB] uppercase">
                 <Flame className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                 <ScrambleText text="FOCUS 02 · CORE & CONDITIONING" />

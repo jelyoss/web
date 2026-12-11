@@ -194,7 +194,7 @@ export function GooQuickMenu() {
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-40 flex flex-col items-end lg:bottom-6 lg:right-6"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-40 flex flex-col items-end sm:right-4 lg:bottom-6 lg:right-6"
       style={{ isolation: "isolate" }}
     >
       {/* Hidden SVG Gooey Filter — isolated to only this tiny widget layer */}

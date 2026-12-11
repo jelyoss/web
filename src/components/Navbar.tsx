@@ -812,7 +812,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.95 }}
             transition={SPRING_SNAPPY}
-            className="fixed bottom-4 left-4 z-40 flex items-center gap-1 rounded-full border border-white/15 bg-[#141615]/92 p-1.5 shadow-2xl backdrop-blur-xl sm:left-1/2 sm:-translate-x-1/2 lg:hidden"
+            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 z-40 flex items-center gap-0.5 rounded-full border border-white/15 bg-[#141615]/92 p-1.5 shadow-2xl backdrop-blur-xl sm:left-1/2 sm:gap-1 sm:-translate-x-1/2 lg:hidden"
           >
             {NAV_LINKS.map((link) => {
               const active = isNavActive(link);
@@ -832,7 +832,7 @@ export function Navbar() {
                       setActiveSection(link.sectionId);
                     }
                   }}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors max-[359px]:h-9 max-[359px]:w-9 ${
                     active
                       ? "bg-white text-[#0D0F0E]"
                       : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
@@ -846,7 +846,7 @@ export function Navbar() {
             <Link
               href="/calculator"
               aria-label="TDEE & Macro"
-              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors max-[359px]:h-9 max-[359px]:w-9 ${
                 isCalculatorActive
                   ? "bg-white text-[#0D0F0E]"
                   : "text-[#9CA3AF] hover:bg-white/10 hover:text-white"
@@ -861,7 +861,7 @@ export function Navbar() {
               type="button"
               onClick={() => setTabletMenuOpen(true)}
               aria-label="Mở tùy chỉnh & giỏ hàng"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#D1D5DB] transition-colors hover:bg-white/10 hover:text-white"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#D1D5DB] transition-colors hover:bg-white/10 hover:text-white max-[359px]:h-9 max-[359px]:w-9"
             >
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -890,7 +890,7 @@ export function Navbar() {
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
               transition={SPRING_SNAPPY}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#141615] p-4 shadow-2xl"
+              className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#141615] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl max-h-[85dvh] overflow-y-auto overscroll-contain"
             >
               <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
                 <span className="text-xs font-bold tracking-widest text-white uppercase">

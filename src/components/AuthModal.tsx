@@ -69,12 +69,12 @@ export function AuthModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={isLogin ? "Đăng nhập tài khoản" : "Đăng ký tài khoản"}
     >
-      <div className="w-full max-w-md rounded-xl border border-white/10 bg-[#141615] p-6 shadow-2xl">
+      <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-[#141615] p-5 shadow-2xl sm:max-h-[92dvh] sm:p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck

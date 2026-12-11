@@ -465,7 +465,7 @@ export function CoachingSection({
               layoutId={reduced ? undefined : `coaching-card-${expandedPkg.id}`}
               transition={SPRING_MORPH}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/25 bg-[#141615] p-6 shadow-2xl sm:p-8"
+              className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-3xl border border-white/25 bg-[#141615] p-5 shadow-2xl sm:max-h-[90dvh] sm:p-8"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>

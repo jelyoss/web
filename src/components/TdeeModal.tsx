@@ -62,7 +62,7 @@ export function TdeeModal() {
         exit={{ opacity: 0 }}
         transition={{ duration: 0.18 }}
         onClick={() => setTdeeOpen(false)}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-4"
         role="dialog"
         aria-modal="true"
         aria-label="Công cụ tính TDEE & Macro"
@@ -73,7 +73,7 @@ export function TdeeModal() {
           exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 16 }}
           transition={SPRING_SNAPPY}
           onClick={(e) => e.stopPropagation()}
-          className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/15 bg-[#141615] p-6 shadow-2xl"
+          className="max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border border-white/15 bg-[#141615] p-5 shadow-2xl sm:max-h-[92dvh] sm:p-6"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
